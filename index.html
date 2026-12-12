@@ -1,0 +1,783 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ふたりの交換日記</title>
+<meta name="description" content="毎日ひとつ、ふたりに同じ問いが届く。手紙で答える、ふたりだけの交換日記。">
+<meta name="theme-color" content="#1e3a70">
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>var FIREBASE_CONFIG = {apiKey: "AIzaSyDqdzLd3VKcJLvAE4CT42SiC8zeR170_F4", authDomain: "futari-koukan-nikki.firebaseapp.com", projectId: "futari-koukan-nikki", storageBucket: "futari-koukan-nikki.firebasestorage.app", messagingSenderId: "509026093957", appId: "1:509026093957:web:86087eb7bec1c171d392ec"};</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Klee+One:wght@400;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+<style>
+/* 白い便箋、瑠璃色の封蝋、シャンパンゴールドの縁。手紙を開ける一瞬のための画面 */
+:root {
+  --bg: #edf1f6; --bg2: #dbe4f0; --paper: #fbfcfe; --letter: #f9fafd; --letter-ink: #1d2942;
+  --ink: #1b2640; --soft: #5b6984; --faint: #a2adc1; --line: #dae2ed;
+  --rose: #3b62a6; --wine: #1e3a70; --wine2: #13284f; --gold: #b49a68; --gold2: #ddcb9f; --blush: #e2eaf7;
+  --shadow: 0 1px 2px rgba(25, 45, 90, .06), 0 10px 30px -12px rgba(25, 45, 90, .24);
+  --min: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --jp: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --hand: "Klee One", "Hiragino Mincho ProN", serif;
+  --num: "Cormorant Garamond", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d131f; --bg2: #152036; --paper: #162033; --letter: #e9eef6; --letter-ink: #1d2942;
+  --ink: #e6ecf6; --soft: #a9b6cd; --faint: #5f6d86; --line: #263450;
+  --rose: #8fb0ea; --wine: #2f5398; --wine2: #1b3466; --gold: #d2b77f; --gold2: #7f6c44; --blush: #1f2d48;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 34px -14px rgba(0,0,0,.65); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d131f; --bg2: #152036; --paper: #162033; --letter: #e9eef6; --letter-ink: #1d2942;
+  --ink: #e6ecf6; --soft: #a9b6cd; --faint: #5f6d86; --line: #263450;
+  --rose: #8fb0ea; --wine: #2f5398; --wine2: #1b3466; --gold: #d2b77f; --gold2: #7f6c44; --blush: #1f2d48;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 34px -14px rgba(0,0,0,.65); color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body { margin: 0; min-height: 100vh; color: var(--ink); font: 400 16px/1.85 var(--jp); letter-spacing: .02em;
+  background: radial-gradient(120% 60% at 50% -10%, var(--bg2), var(--bg) 60%) fixed;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+.app { max-width: 460px; margin: 0 auto; padding-block: 22px 120px; }
+
+/* 共通 */
+.eyebrow { font: 500 12px/1.4 var(--jp); letter-spacing: .18em; color: var(--soft); }
+.card { background: var(--paper); border-radius: 20px; padding: 20px 20px; margin-bottom: 16px; box-shadow: var(--shadow); position: relative; }
+.card > h2 { margin: 0 0 12px; font: 700 13px/1.4 var(--jp); letter-spacing: .14em; color: var(--soft); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card > h2 em { font: 500 12px var(--jp); font-style: normal; letter-spacing: .06em; color: var(--faint); }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); opacity: .5; border: 0; margin: 14px 0; }
+button { font: 700 15px/1 var(--jp); letter-spacing: .1em; cursor: pointer; border: 0; color: #f6f9fe; border-radius: 999px; padding: 15px 22px;
+  background: linear-gradient(180deg, var(--rose), var(--wine)); box-shadow: 0 6px 18px -8px var(--wine), inset 0 1px 0 rgba(255,255,255,.18); transition: transform .15s, opacity .2s; }
+button:active { transform: scale(.98); }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+button.link { background: none; box-shadow: none; color: var(--rose); padding: 6px 0; font-weight: 500; letter-spacing: .06em; font-size: 14px; }
+button.wide { width: 100%; }
+button:disabled { opacity: .4; cursor: default; }
+.f { display: block; font: 500 13px/1.4 var(--jp); color: var(--soft); letter-spacing: .08em; margin: 14px 0 6px; }
+input[type=text], input[type=date] { width: 100%; font: 500 16px var(--jp); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+input:focus { outline: none; border-color: var(--rose); }
+.note { font-size: 13.5px; line-height: 1.8; color: var(--soft); text-align: center; margin: 10px 0 0; }
+.status { font-size: 14px; color: var(--rose); text-align: center; min-height: 1.6em; margin: 10px 0 0; }
+
+/* はじめの画面 */
+.hero { text-align: center; padding: 26px 0 8px; }
+.hero .mini-env { width: 132px; margin: 0 auto 26px; }
+.hero h1 { font: 700 32px/1.45 var(--min); letter-spacing: .14em; margin: 0; }
+.hero p { font-size: 15px; color: var(--soft); margin: 14px 0 0; line-height: 2; }
+.choices { display: grid; gap: 12px; margin-top: 18px; }
+.join { display: flex; gap: 8px; }
+.join input { flex: 1; text-transform: uppercase; letter-spacing: .2em; }
+.join button { padding-inline: 18px; }
+
+/* ヘッダー */
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 4px 2px 20px; }
+.names { font: 700 21px/1.4 var(--min); letter-spacing: .08em; margin: 0; }
+.names .amp { font: 500 italic 22px var(--num); color: var(--gold); margin: 0 .3em; }
+.sub { margin: 4px 0 0; font-size: 13px; color: var(--soft); letter-spacing: .08em; }
+.sub b { font: 600 italic 17px var(--num); color: var(--rose); letter-spacing: 0; margin: 0 1px; }
+.chip { flex: none; text-align: center; border-radius: 16px; padding: 7px 12px 6px; background: var(--paper); box-shadow: var(--shadow); line-height: 1.2; }
+.chip small { display: block; font-size: 11px; color: var(--soft); letter-spacing: .1em; }
+.chip span { font: 600 italic 26px/1 var(--num); color: var(--rose); }
+.chip span i { font: 500 12px var(--jp); font-style: normal; color: var(--soft); margin-left: 2px; }
+.badge { display: inline-block; font-size: 11px; letter-spacing: .1em; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); border-radius: 999px; padding: 1px 9px; margin-left: 8px; vertical-align: 3px; font-family: var(--jp); }
+
+/* 今日の問い */
+.qcard { padding: 26px 22px 24px; text-align: center; overflow: hidden; }
+.qcard::before { content: ""; position: absolute; inset: 7px; border: 1px solid var(--gold); opacity: .35; border-radius: 14px; pointer-events: none; }
+.qmeta { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tag { font-size: 11.5px; letter-spacing: .14em; color: var(--rose); background: var(--blush); border-radius: 999px; padding: 2px 10px; }
+.tag.sp { color: #fbf8f1; background: linear-gradient(90deg, var(--gold), #cdb37f); }
+.qtext { font: 700 23px/1.7 var(--min); letter-spacing: .06em; margin: 14px 0 0; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+.qfoot { margin: 12px 0 0; font-size: 12.5px; color: var(--faint); letter-spacing: .1em; }
+
+/* 便箋 */
+.sheet { background: var(--letter); color: var(--letter-ink); border-radius: 6px; padding: 18px 18px 14px; position: relative;
+  box-shadow: 0 1px 1px rgba(20,35,70,.06), 0 8px 24px -14px rgba(20,35,70,.35);
+}
+.p-lined { background: repeating-linear-gradient(transparent 0 33px, rgba(59,98,166,.17) 33px 34px) 0 14px / 100% 100% no-repeat, var(--letter); }
+.p-plain { background: var(--letter); }
+.p-grid { background: repeating-linear-gradient(transparent 0 33px, rgba(59,98,166,.12) 33px 34px) 0 14px, repeating-linear-gradient(90deg, transparent 0 33px, rgba(59,98,166,.12) 33px 34px) 12px 0, var(--letter); }
+.p-stars { background: radial-gradient(circle, rgba(59,98,166,.32) 1px, transparent 1.7px) 0 0 / 38px 38px, radial-gradient(circle, rgba(180,154,104,.55) 1.1px, transparent 1.8px) 19px 23px / 38px 38px, var(--letter); }
+.p-rain { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cpath d='M9 3l-2 8M30 16l-2 8M18 29l-2 8' stroke='%233b62a6' stroke-opacity='.22' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 42px 42px, var(--letter); }
+
+/* 返事の封蝋 */
+.stamp { position: absolute; left: 12px; bottom: -18px; width: 62px; height: 62px; transform: rotate(-9deg); filter: drop-shadow(0 4px 4px rgba(8,22,55,.3)); }
+.stamp svg { width: 100%; height: 100%; display: block; }
+.stamp.in { animation: stampIn .55s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes stampIn { 0% { transform: rotate(-9deg) scale(2.4); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(-9deg) scale(1); } }
+.stamp .spark { position: absolute; left: 50%; top: 50%; }
+.stamp .spark i { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--gold); opacity: 0; animation: spark .8s cubic-bezier(.1,.8,.3,1) .35s forwards; }
+.react { margin-top: 30px; text-align: center; }
+.react p { margin: 0 0 10px; font-size: 13.5px; color: var(--soft); letter-spacing: .1em; }
+.react .row { display: flex; justify-content: center; gap: 6px; }
+.react button, .opt { background: none; box-shadow: none; color: var(--soft); padding: 6px 2px; font: 500 12px/1.2 var(--jp); letter-spacing: .04em; display: grid; justify-items: center; gap: 6px; border-radius: 14px; flex: 1; min-width: 0; }
+.react button { white-space: nowrap; letter-spacing: 0; font-size: 11.5px; }
+.react button svg { width: 46px; height: 46px; transition: transform .2s; filter: drop-shadow(0 2px 2px rgba(8,22,55,.25)); }
+.react button:hover svg { transform: translateY(-2px) rotate(-6deg); }
+.react-done { margin: 30px 0 0; text-align: center; font-size: 13.5px; color: var(--soft); letter-spacing: .06em; }
+.got { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--blush); }
+.got svg { width: 44px; height: 44px; flex: none; transform: rotate(-8deg); filter: drop-shadow(0 2px 2px rgba(8,22,55,.25)); }
+.got p { margin: 0; font-size: 14px; line-height: 1.7; }
+.got b { color: var(--rose); }
+.pairans .sheet { position: relative; }
+.pairans .p-lined, .pairans .p-grid { background: var(--letter); }
+.pairans .mini-stamp { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; transform: rotate(-10deg); }
+
+/* 書いています */
+.scrib { display: block; width: 150px; height: 26px; margin: 4px auto 0; }
+.scrib path { fill: none; stroke: var(--rose); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; animation: scrib 2.6s ease-in-out infinite; }
+@keyframes scrib { 0% { stroke-dashoffset: 320; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.writing-now { color: var(--rose) !important; }
+
+/* 一年前の今日 */
+.yearago { overflow: hidden; }
+.yearago .postmark { position: absolute; right: 14px; top: 14px; width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold); display: grid; place-items: center; text-align: center; transform: rotate(12deg); opacity: .8; font: 600 italic 13px/1.15 var(--num); letter-spacing: .04em; }
+.yearago .postmark::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: .5px solid var(--gold); }
+.yearago .lead { margin: 0 0 4px; font-size: 13.5px; color: var(--soft); padding-right: 64px; }
+.yearago .eq { font: 700 16.5px/1.65 var(--min); margin: 0 0 12px; padding-right: 64px; word-break: keep-all; overflow-wrap: anywhere; letter-spacing: .04em; }
+.yearago .sheet { filter: saturate(.75); }
+.yearago .pairans .sheet { background-color: color-mix(in srgb, var(--letter) 88%, #c9b98f); }
+.yearago + .yearago { margin-top: -4px; }
+
+/* ふたりで作る問い */
+textarea.cq { min-height: 0; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: 700 16px/1.7 var(--min); letter-spacing: .04em; }
+textarea.cq:focus { border-color: var(--rose); }
+textarea.cq::placeholder { color: var(--faint); font-weight: 500; }
+.lead2 { margin: 0; font-size: 14.5px; color: var(--soft); }
+.cqrow { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+.cqrow:first-child { margin-top: 14px; }
+.cqrow div { flex: 1; }
+.cqrow small { display: block; font-size: 12px; color: var(--soft); letter-spacing: .1em; }
+.cqrow p { margin: 2px 0 0; font: 700 15px/1.6 var(--min); }
+.cqrow button { padding: 8px 12px; font-size: 12.5px; }
+.tag.cu { color: #fbf8f1; background: linear-gradient(90deg, var(--rose), var(--wine)); }
+
+/* 便箋と封蝋 */
+.pv { display: flex; gap: 14px; align-items: center; }
+.pv .sheet { flex: 1; min-height: 120px; padding: 14px 14px 10px; }
+.pv .letter-text { font-size: 15px; line-height: 34px; }
+.pv .to { margin: 0; line-height: 34px; }
+.pv-seal { width: 84px; flex: none; }
+.pv-seal svg { width: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(8,22,55,.3)); }
+.opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.opts.c4 { grid-template-columns: repeat(4, 1fr); }
+.opt[aria-pressed="true"] { color: var(--rose); background: var(--blush); font-weight: 700; }
+.opt .sw { width: 42px; height: 42px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 2px 6px -3px rgba(20,35,70,.3); }
+.opt svg { width: 42px; height: 42px; display: block; }
+p.f { margin: 18px 0 8px; }
+.sheet .to { font: 600 14px/1.4 var(--hand); color: #5b6984; margin: 0 0 6px; letter-spacing: .06em; }
+.sheet .from { font: 600 14px/1.4 var(--hand); color: #5b6984; text-align: right; margin: 8px 0 0; letter-spacing: .06em; }
+textarea { width: 100%; min-height: 136px; resize: none; border: 0; background: transparent; color: var(--letter-ink); font: 400 17px/34px var(--hand); padding: 0; letter-spacing: .04em; }
+textarea:focus { outline: none; }
+textarea::placeholder { color: #a7b2c6; }
+.write-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 12px; }
+.count { font: 500 italic 15px var(--num); color: var(--faint); }
+.write-foot button { flex: 1; }
+.letter-text { font: 400 17px/2 var(--hand); white-space: pre-wrap; margin: 0; letter-spacing: .04em; overflow-wrap: anywhere; }
+.sent-row { display: flex; align-items: center; gap: 14px; }
+.sent-row .mini-env { width: 64px; flex: none; }
+.sent-row p { margin: 0; font-size: 14px; color: var(--soft); line-height: 1.7; }
+.sent-row strong { display: block; font: 700 16px var(--min); color: var(--ink); letter-spacing: .08em; }
+details.mine { margin-top: 12px; }
+details.mine summary { cursor: pointer; font-size: 13.5px; color: var(--rose); letter-spacing: .06em; list-style: none; }
+details.mine summary::-webkit-details-marker { display: none; }
+details.mine .sheet { margin-top: 10px; }
+
+/* 封筒 */
+.envwrap { position: relative; padding: 6px 4px 2px; transition: padding .5s cubic-bezier(.3,.8,.3,1); }
+.envwrap.opening { padding-top: 34%; }
+.envelope { position: relative; width: 100%; aspect-ratio: 1.6; perspective: 900px; margin: 0 auto; max-width: 360px; }
+.envelope .back { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(160deg, #e6edf6, #d3deec); box-shadow: 0 14px 30px -16px rgba(20,40,85,.55); }
+.envelope .inner { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(180deg, #22427c 0 30%, #dde6f2 30%); opacity: .9; }
+.envelope .paper { position: absolute; left: 7%; right: 7%; top: 8%; height: 84%; border-radius: 3px; background: var(--letter); box-shadow: 0 0 0 1px rgba(60,85,130,.08);
+  background-image: repeating-linear-gradient(transparent 0 15px, rgba(59,98,166,.15) 15px 16px); background-position: 0 18px; z-index: 2;
+  transition: transform .9s cubic-bezier(.3,.9,.35,1); }
+.envelope .front { position: absolute; inset: 0; border-radius: 6px; z-index: 3;
+  background: linear-gradient(170deg, #f1f5fb, #dfe7f2); clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 -1px 0 rgba(60,85,130,.1); }
+.envelope .front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 49.6%, rgba(60,85,130,.12) 50%, transparent 50.4%), linear-gradient(to top left, transparent 49.6%, rgba(60,85,130,.12) 50%, transparent 50.4%); }
+.envelope .flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 4; transform-origin: 50% 0; transform-style: preserve-3d;
+  transition: transform .75s cubic-bezier(.5,0,.25,1), z-index 0s .36s; }
+.envelope .flap::before, .envelope .flap::after { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); backface-visibility: hidden; border-radius: 6px 6px 0 0; }
+.envelope .flap::before { background: linear-gradient(180deg, #f4f7fc, #dde6f1); filter: drop-shadow(0 2px 2px rgba(0,0,0,.1)); }
+.envelope .flap::after { background: linear-gradient(0deg, #34589a, #1e3a70); transform: rotateX(180deg); }
+.envelope .seal { position: absolute; left: 50%; top: 58%; width: 23%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 5; border: 0; padding: 0; background: none; box-shadow: none; border-radius: 50%; }
+.envelope .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.4,0,.6,1), opacity .5s .1s; filter: drop-shadow(0 3px 3px rgba(8,22,55,.35)); }
+.envelope .seal .l { clip-path: polygon(0 0, 52% 0, 44% 30%, 56% 52%, 46% 75%, 52% 100%, 0 100%); }
+.envelope .seal .r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 46% 75%, 56% 52%, 44% 30%); }
+.envelope.ready .seal { cursor: pointer; animation: beat 2.4s ease-in-out infinite; }
+.envelope.ready .seal::after { content: ""; position: absolute; inset: -18%; border-radius: 50%; box-shadow: 0 0 0 1px var(--gold); opacity: 0; animation: halo 2.4s ease-out infinite; }
+@keyframes beat { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 12% { transform: translate(-50%, -50%) scale(1.07); } 24% { transform: translate(-50%, -50%) scale(1); } 36% { transform: translate(-50%, -50%) scale(1.04); } }
+@keyframes halo { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+.envelope.empty { max-width: 200px; }
+.envelope.empty .inner, .envelope.empty .flap { display: none; }
+.envelope.empty .back { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); opacity: .7; }
+.envelope.empty .front { background: transparent; clip-path: none; box-shadow: none; }
+.envelope.empty .front::after { background: linear-gradient(to bottom right, transparent 49.3%, var(--faint) 49.5%, var(--faint) 50.5%, transparent 50.7%) 0 0 / 50% 58% no-repeat, linear-gradient(to bottom left, transparent 49.3%, var(--faint) 49.5%, var(--faint) 50.5%, transparent 50.7%) 100% 0 / 50% 58% no-repeat; opacity: .7; }
+.envelope.empty .seal { display: none; }
+.envelope.empty .paper { display: none; }
+.envelope.crack .seal { animation: none; }
+.envelope.crack .seal .l { transform: translate(-22%, 14%) rotate(-24deg); opacity: 0; }
+.envelope.crack .seal .r { transform: translate(22%, 18%) rotate(20deg); opacity: 0; }
+.envelope.flapopen .flap { transform: rotateX(180deg); z-index: 1; }
+.envelope.rise .paper { transform: translateY(-46%); }
+.envwrap .hint { text-align: center; font-size: 14px; color: var(--soft); margin: 14px 0 0; letter-spacing: .06em; }
+.envwrap .hint b { color: var(--rose); font-weight: 700; }
+
+/* 開いた手紙 */
+.opened { position: relative; animation: unfold 1s cubic-bezier(.2,.8,.25,1) both; transform-origin: 50% 0; }
+@keyframes unfold { 0% { opacity: 0; transform: perspective(800px) rotateX(-70deg) scaleY(.6); } 60% { opacity: 1; } 100% { transform: none; } }
+.opened .sheet { padding: 22px 20px 16px; }
+.opened .sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 33%; height: 1px; background: rgba(60,85,130,.08); }
+.opened .sheet::before { content: ""; position: absolute; left: 0; right: 0; top: 66%; height: 1px; background: rgba(60,85,130,.08); }
+.ink { opacity: 0; filter: blur(3px); animation: ink .7s ease-out forwards; }
+@keyframes ink { to { opacity: 1; filter: none; } }
+.glow { position: absolute; inset: -20px; border-radius: 30px; background: radial-gradient(closest-side, rgba(120,165,235,.38), transparent); pointer-events: none; animation: glow 3s ease-out forwards; }
+@keyframes glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.petals { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.petals i { position: absolute; top: -30px; width: 14px; height: 12px; background: radial-gradient(circle at 30% 30%, #dbe8fb, #8eaee3 70%); border-radius: 80% 0 80% 0; opacity: .9;
+  animation: fall var(--d) linear var(--w) forwards; }
+@keyframes fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .95; } 100% { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: 0; } }
+
+/* 週 */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.week div { font-size: 12px; color: var(--soft); letter-spacing: 0; }
+.week svg { display: block; margin: 6px auto 0; width: 22px; height: 22px; }
+.week .today { color: var(--rose); font-weight: 700; }
+
+/* これまで */
+.monthhead { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 4px 12px; }
+.monthhead h3 { margin: 0; font: 700 20px var(--min); letter-spacing: .12em; }
+.monthhead h3 span { font: 600 italic 30px var(--num); color: var(--rose); margin-right: 4px; letter-spacing: 0; }
+.monthhead p { margin: 0; font-size: 13px; color: var(--soft); }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 4px; text-align: center; }
+.cal .dow { font-size: 11px; color: var(--faint); letter-spacing: 0; }
+.cal .d { position: relative; aspect-ratio: 1; display: grid; place-items: center; font: 500 italic 16px var(--num); color: var(--soft); }
+.cal .d svg { position: absolute; inset: 8%; width: 84%; height: 84%; }
+.cal .d b { position: relative; font-weight: 500; }
+.cal .d.both b { color: #f6f9fe; }
+.cal .d.today b { color: var(--rose); font-weight: 600; }
+.cal .d.both.today b { color: #f6f9fe; }
+.cal .d[data-go] { cursor: pointer; }
+.cal .d.today::after { content: ""; position: absolute; bottom: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--rose); }
+.cal .d.off { color: var(--faint); opacity: .5; }
+.legend { display: flex; gap: 16px; justify-content: center; font-size: 12px; color: var(--soft); margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend svg { width: 14px; height: 14px; }
+.group { margin: 26px 4px 10px; font: 700 14px var(--min); letter-spacing: .2em; color: var(--soft); display: flex; align-items: center; gap: 12px; }
+.group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.entry { padding: 18px 18px 16px; }
+.entry .when { font: 500 12.5px var(--jp); color: var(--faint); letter-spacing: .1em; margin: 0; }
+.entry .when b { font: 600 italic 18px var(--num); color: var(--rose); margin-right: 6px; letter-spacing: 0; }
+.entry .eq { font: 700 16.5px/1.65 var(--min); margin: 4px 0 12px; letter-spacing: .04em; }
+.pairans { display: grid; gap: 8px; }
+.pairans .sheet { padding: 12px 14px; }
+.pairans .who { font: 600 12.5px var(--hand); color: #6a7896; margin: 0 0 2px; letter-spacing: .08em; }
+.pairans .letter-text { font-size: 16px; line-height: 1.9; }
+.pairans .sealed { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--soft); padding: 10px 14px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+.pairans .sealed svg { width: 26px; height: 26px; flex: none; }
+
+/* ふたり */
+.count-big { text-align: center; margin: 2px 0 8px; }
+.count-big .n { font: 600 italic 72px/1 var(--num); color: var(--rose); }
+.count-big .u { font: 700 16px var(--min); letter-spacing: .14em; margin-left: 4px; }
+.count-big p { margin: 6px 0 0; font-size: 14px; color: var(--soft); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; margin: 0; }
+.stats div { text-align: center; padding: 10px 4px; border-radius: 14px; background: var(--bg); }
+.stats dt { font-size: 12px; color: var(--soft); letter-spacing: .1em; }
+.stats dd { margin: 2px 0 0; font: 600 italic 30px/1.1 var(--num); color: var(--ink); }
+.stats dd small { font: 500 12px var(--jp); font-style: normal; color: var(--soft); margin-left: 2px; }
+.code { font: 600 italic 36px var(--num); letter-spacing: .24em; text-align: center; color: var(--wine); padding: 10px; margin: 4px 0 12px; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--gold2); }
+:root[data-theme="dark"] .code { color: var(--rose); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .code { color: var(--rose); } }
+.bdays { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bdays .f { margin-top: 14px; }
+.theirbd { width: 100%; font: 500 14px/1.6 var(--jp); color: var(--soft); background: var(--bg); border-radius: 12px; padding: 12px 14px; min-height: 49px; }
+
+/* タブ */
+.tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100% - 32px));
+  display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px; z-index: 20; border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+.tabs button { background: none; box-shadow: none; color: var(--soft); border-radius: 999px; padding: 8px 0 7px; font: 500 12px/1.2 var(--jp); letter-spacing: .1em; display: grid; justify-items: center; gap: 3px; }
+.tabs svg { width: 20px; height: 20px; }
+.tabs button[aria-selected="true"] { color: var(--rose); background: var(--blush); font-weight: 700; }
+
+/* 送るときの演出 */
+.stage { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .4s; }
+.stage.on { opacity: 1; }
+.stage .box { width: min(320px, 84vw); position: relative; }
+.stage .fold { position: absolute; left: 6%; right: 6%; bottom: 30%; z-index: 6; transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.5,0,.3,1), opacity .3s; }
+.stage .fold .sheet { max-height: 230px; overflow: hidden; }
+.stage .fold .letter-text { font-size: 15px; line-height: 1.9; }
+.stage .envelope { opacity: 0; transform: translateY(30px); transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.3,1); }
+.stage .envelope .flap { transform: rotateX(180deg); z-index: 1; }
+.stage .envelope .paper { display: none; }
+.stage .envelope .seal { opacity: 0; transform: translate(-50%, -50%) scale(2.2); transition: transform .45s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+.stage.s1 .fold { transform: perspective(700px) rotateX(18deg) scaleY(.42); }
+.stage.s2 .envelope { opacity: 1; transform: none; }
+.stage.s3 .fold { transform: translateY(70%) scale(.78, .3); opacity: 0; transition: transform .7s cubic-bezier(.5,0,.6,1), opacity .25s .5s; }
+.stage.s4 .envelope .flap { transform: none; z-index: 4; transition: transform .6s cubic-bezier(.5,0,.25,1), z-index 0s .3s; }
+.stage.s5 .envelope .seal { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.stage .spark { position: absolute; left: 50%; top: 58%; width: 0; height: 0; z-index: 7; }
+.stage .spark i { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--gold); opacity: 0; }
+.stage.s5 .spark i { animation: spark .9s cubic-bezier(.1,.8,.3,1) .15s forwards; }
+@keyframes spark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--dist)) scale(.3); } }
+.stage .cap { text-align: center; margin-top: 26px; opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
+.stage.s6 .cap { opacity: 1; transform: none; }
+.stage .cap strong { display: block; font: 700 22px var(--min); letter-spacing: .24em; }
+.stage .cap span { font-size: 14px; color: var(--soft); letter-spacing: .08em; }
+.stage .envelope { transform-origin: 50% 50%; }
+.stage.s7 .envelope { transform: translateY(-14px) scale(.96); transition: transform 1s ease-in-out; }
+
+.mini-env svg { display: block; width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .petals { display: none; }
+}
+@media (max-width: 360px) { .qtext { font-size: 21px; } .names { font-size: 19px; } }
+</style>
+
+<div class="app" id="app">
+  <!-- はじめの画面 -->
+  <section id="vStart">
+    <div class="hero">
+      <div class="mini-env" id="heroEnv"></div>
+      <h1>ふたりの<br>交換日記</h1>
+      <p>毎日ひとつ、ふたりに同じ問いが届きます。<br>相手の手紙は、自分が書いてから封を切る。</p>
+    </div>
+    <div class="card">
+      <label class="f" for="nick" style="margin-top:0">あなたの呼び名</label>
+      <input id="nick" type="text" maxlength="12" placeholder="例：ハル" autocomplete="nickname">
+      <div class="choices">
+        <button type="button" id="create">ふたりの日記をはじめる</button>
+        <div class="join"><label for="joinCode" hidden>合言葉</label><input id="joinCode" type="text" maxlength="8" placeholder="相手からの合言葉" autocomplete="off"><button type="button" class="ghost" id="join">参加する</button></div>
+        <button type="button" class="link" id="demo">ひとりで体験してみる（相手は架空の人）</button>
+      </div>
+      <p class="status" id="startSt" aria-live="polite"></p>
+    </div>
+    <p class="note">このページのURLと合言葉を相手に送ると、ふたりで使えます。<br>同じスマホ・同じブラウザで開くと、続きから書けます。</p>
+  </section>
+
+  <!-- 日記 -->
+  <section id="vDiary" hidden>
+    <header class="top">
+      <div><p class="names" id="pairName"></p><p class="sub" id="pairSub"></p></div>
+      <div class="chip" id="meetChip" hidden><small>会えるまで</small><span id="meetChipN"></span></div>
+    </header>
+
+    <div id="tToday">
+      <article class="card qcard" aria-labelledby="qText">
+        <div class="qmeta"><span class="eyebrow" id="qDate"></span><span class="tag" id="qKind"></span></div>
+        <p class="qtext" id="qText"></p>
+        <p class="qfoot" id="qFoot"></p>
+      </article>
+
+      <section class="card" id="myCard" aria-labelledby="myLabel">
+        <h2><span id="myLabel">あなたから</span><em id="myState"></em></h2>
+        <div id="myForm">
+          <div class="sheet p-lined" id="mySheet"><p class="to" id="toLine"></p><label for="ans" hidden>あなたの答え</label><textarea id="ans" maxlength="200" placeholder="思ったまま、ひとことでも。"></textarea></div>
+          <div class="write-foot"><span class="count" id="myCount">0 / 200</span><button type="button" id="send" disabled>封をして送る</button></div>
+        </div>
+        <div id="mySent" hidden>
+          <div class="sent-row"><div class="mini-env" id="sentEnv"></div><p><strong>封をしました</strong><span id="sentWhen"></span></p></div>
+          <div id="gotReact"></div>
+          <details class="mine"><summary>自分の手紙を読み返す</summary><div class="sheet" id="mySentSheet"><p class="letter-text" id="myText"></p></div></details>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="theirLabel">
+        <h2><span id="theirLabel">相手から</span><em id="theirWhen"></em></h2>
+        <div id="theirBox"></div>
+      </section>
+
+      <div id="yearBox"></div>
+
+      <section class="card"><h2><span>この一週間</span><em>ふたりで書いた日に、ハート</em></h2><div class="week" id="week"></div></section>
+    </div>
+
+    <div id="tPast" hidden>
+      <div class="monthhead"><h3 id="calTitle"></h3><p id="calCount"></p></div>
+      <div class="card"><div class="cal" id="cal"></div>
+        <div class="legend"><span><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="var(--rose)"/></svg>ふたりで書いた</span><span><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="none" stroke="var(--rose)" stroke-width="1.6"/></svg>どちらかが書いた</span></div>
+      </div>
+      <div id="pastList"></div>
+    </div>
+
+    <div id="tUs" hidden>
+      <section class="card" id="waitCard" hidden><h2><span>相手を待っています</span></h2><p style="margin:0;font-size:15px">この合言葉を相手に送ってください。相手はこのページを開いて、合言葉で「参加する」を押します。</p><div class="code" id="codeShow" style="margin-top:14px"></div><button type="button" class="ghost wide" id="copyCode">合言葉と案内をコピー</button></section>
+      <section class="card"><h2><span>次に会う日</span></h2>
+        <div class="count-big" id="meetBig"></div>
+        <label class="f" for="meet">会う日を決める</label><input id="meet" type="date">
+        <p class="note" style="text-align:left">前の日と当日は、会えることにちなんだ問いが届きます。</p></section>
+      <section class="card" id="cqCard"><h2><span>ふたりで作る問い</span><em id="cqLeft"></em></h2>
+        <p class="lead2">月に一度、あなたが考えた問いを、好きな日にふたりへ届けられます。届く日までは、相手には内緒です。</p>
+        <label class="f" for="cq">届けたい問い</label><textarea id="cq" class="cq" maxlength="60" rows="2" placeholder="例：はじめて手をつないだ日、本当はどう思ってた？"></textarea>
+        <label class="f" for="cqDate">届ける日</label><input id="cqDate" type="date">
+        <button type="button" class="wide" id="cqSend" style="margin-top:16px">この日に届ける</button>
+        <p class="status" id="cqSt" aria-live="polite"></p>
+        <div id="cqMine"></div><p class="note" id="cqTheirs"></p></section>
+      <section class="card" id="styleCard"><h2><span>わたしの便箋と封蝋</span></h2>
+        <div class="pv"><div class="sheet p-lined" id="pvSheet"><p class="to" id="pvTo"></p><p class="letter-text">今日もおつかれさま。<br>会えるまで、あと少し。</p></div><div class="pv-seal" id="pvSeal"></div></div>
+        <p class="f">便箋</p><div class="opts" id="optPaper"></div>
+        <p class="f">封蝋の色</p><div class="opts" id="optWax"></div>
+        <p class="f">刻印</p><div class="opts c4" id="optCrest"></div>
+        <p class="note">あなたが送る手紙は、この便箋と封蝋で届きます。</p></section>
+      <section class="card"><h2><span>ふたりの記念日</span></h2>
+        <p style="margin:0;font-size:14.5px;color:var(--soft)">入れておくと、その日だけの特別な問いが届きます。毎月の同じ日も、ささやかに。</p>
+        <label class="f" for="anniv">付き合った日</label><input id="anniv" type="date">
+        <div class="bdays"><div><label class="f" for="bday">あなたの誕生日</label><input id="bday" type="date"></div><div><p class="f" id="theirBdLabel" style="margin:14px 0 6px">相手の誕生日</p><div class="theirbd" id="theirBd"></div></div></div></section>
+      <section class="card"><h2><span>ふたりの記録</span></h2><dl class="stats" id="stats"></dl></section>
+      <section class="card"><h2><span>合言葉</span></h2><div class="code" id="codeShow2"></div><button type="button" class="ghost wide" id="leave">この日記から出る</button><p class="note">出ても、書いた日記は消えません。</p></section>
+    </div>
+  </section>
+</div>
+<nav class="tabs" id="tabs" role="tablist" hidden>
+  <button role="tab" aria-selected="true" data-v="tToday" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>今日</button>
+  <button role="tab" aria-selected="false" data-v="tPast" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>これまで</button>
+  <button role="tab" aria-selected="false" data-v="tUs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.6-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.4 12 20 12 20z"/></svg>ふたり</button>
+</nav>
+<div class="petals" id="petals" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="waxDefs"></defs></svg>
+
+<script>
+var Q365 = {"01-01": ["新しい年、相手と最初にしたいことは？", "季節"], "01-02": ["今年いちばん一緒に行きたい場所は？", "妄想"], "01-03": ["去年いちばんうれしかった、相手との瞬間は？", "思い出"], "01-04": ["冬の朝、隣にいたら何をしてあげたい？", "妄想"], "01-05": ["相手の手の温度、思い出せる？", "甘い"], "01-06": ["今年、ふたりで始めたい習慣は？", "妄想"], "01-07": ["寒い夜、相手をどうやって温めたい？", "甘い"], "01-08": ["相手の寝起きの声、どんな感じ？", "思い出"], "01-09": ["こたつで並んだら、何を食べる？", "季節"], "01-10": ["相手の好きなところを、今日の気分でひとつ", "甘い"], "01-11": ["今年の相手に贈りたい言葉をひとつ", "甘い"], "01-12": ["はじめて会った日の、相手の第一印象は？", "思い出"], "01-13": ["一日だけ相手の時間をもらえたら、何をする？", "妄想"], "01-14": ["マフラーを巻いてあげるなら、何色？", "季節"], "01-15": ["相手と飲みたい冬の一杯は？", "季節"], "01-16": ["相手の声で、いちばん好きな言葉は？", "甘い"], "01-17": ["今すぐ触れたい、相手の好きなところは？", "甘い"], "01-18": ["ふたりで暮らすなら、どの街がいい？", "妄想"], "01-19": ["相手を色にたとえると何色？", "甘い"], "01-20": ["大寒。いちばんあたたかかった相手との記憶は？", "季節"], "01-21": ["相手の寝顔、どんな顔だった？", "思い出"], "01-22": ["次のデートで着ていきたい服は？", "妄想"], "01-23": ["相手からもらって、まだ大切にしているものは？", "思い出"], "01-24": ["雪が降ったら、相手とどこを歩きたい？", "季節"], "01-25": ["ふたりだけの合言葉を決めるなら？", "妄想"], "01-26": ["相手の笑い方で、いちばん好きなのは？", "甘い"], "01-27": ["今夜、夢に出てきてほしい相手の姿は？", "甘い"], "01-28": ["相手に作ってあげたい、冬の料理は？", "季節"], "01-29": ["好きになったと気づいた瞬間は？", "思い出"], "01-30": ["相手の匂いで思い出すものは？", "甘い"], "01-31": ["一月の締めくくりに、相手へ「ありがとう」をひとつ", "甘い"], "02-01": ["二月、ふたりでしたい冬のデートは？", "季節"], "02-02": ["相手の手で好きなところは？", "甘い"], "02-03": ["節分。ふたりの家に招きたい福は？", "季節"], "02-04": ["立春。春になったら一緒にしたいことは？", "季節"], "02-05": ["相手の仕草で、思わず見とれるのは？", "甘い"], "02-06": ["ふたりの思い出で、何度も思い出す場面は？", "思い出"], "02-07": ["相手が隣で眠っていたら、何をする？", "妄想"], "02-08": ["相手に言われて、うれしかった言葉は？", "思い出"], "02-09": ["ふたり分の湯気が立つ鍋、何を入れる？", "季節"], "02-10": ["おでこ、頬、手の甲。キスするならどこ？", "甘い"], "02-11": ["雪の夜、相手とふたりで何をして過ごす？", "季節"], "02-12": ["バレンタイン前夜、相手に何を用意したい？", "季節"], "02-13": ["相手の好きな甘いものを当てて", "甘い"], "02-14": ["バレンタイン。相手に贈るなら、どんなチョコ？", "季節"], "02-15": ["チョコの代わりに贈りたい言葉は？", "甘い"], "02-16": ["ふたりで観たい映画は？", "妄想"], "02-17": ["相手に教えてほしいことは？", "甘い"], "02-18": ["相手の声が聞きたくなるのは、どんなとき？", "甘い"], "02-19": ["雨水。雪が雨に変わる頃、ふたりで聴きたい曲は？", "季節"], "02-20": ["相手に似合うと思う香りは？", "甘い"], "02-21": ["相手の隣を歩くとき、右と左どっちが好き？", "甘い"], "02-22": ["猫の日。相手が猫なら、どんな猫？", "季節"], "02-23": ["相手に呼ばれたいあだ名は？", "甘い"], "02-24": ["相手が作ってくれたもので好きなものは？", "思い出"], "02-25": ["ふたりの朝ごはん、何を作る？", "妄想"], "02-26": ["相手を独り占めできる一日があったら？", "妄想"], "02-27": ["相手の口ぐせを真似して", "甘い"], "02-28": ["二月最後の夜、相手に言いたいおやすみは？", "甘い"], "02-29": ["四年に一度の日。四年後のふたりは何をしてる？", "季節"], "03-01": ["春のデート、最初に行きたい場所は？", "季節"], "03-02": ["相手の好きな季節と、その理由を当てて", "甘い"], "03-03": ["ひなまつり。子どものころの相手は、どんな子だったと思う？", "季節"], "03-04": ["相手のためなら早起きできる用事は？", "甘い"], "03-05": ["相手に今すぐ届けたいものは？", "甘い"], "03-06": ["相手の背中で好きなところは？", "甘い"], "03-07": ["ふたりのテーマソングを決めるなら？", "妄想"], "03-08": ["春の服、相手に着てほしい色は？", "季節"], "03-09": ["ありがとうの日。最近いちばん相手に感謝したことは？", "季節"], "03-10": ["相手が笑うと、自分はどうなる？", "甘い"], "03-11": ["いま隣にいたら、何をしてる？", "妄想"], "03-12": ["相手から届いて、保存してある言葉は？", "思い出"], "03-13": ["待ち合わせで相手を見つけた瞬間、どんな気持ち？", "思い出"], "03-14": ["ホワイトデー。お返しにもらってうれしいものは？", "季節"], "03-15": ["相手の眠そうな顔、好き？", "甘い"], "03-16": ["相手と一緒に見たい景色は？", "妄想"], "03-17": ["ふたりでやりたいことリストに、ひとつ足すなら？", "妄想"], "03-18": ["相手のどんな話を、ずっと聞いていたい？", "甘い"], "03-19": ["相手の写真で、いちばん好きな一枚は？", "思い出"], "03-20": ["春分。昼と夜が同じ長さの日、相手と過ごしたい時間は？", "季節"], "03-21": ["桜が咲いたら、相手とどこで見たい？", "季節"], "03-22": ["ふたり旅、行き先と泊まる宿を決めて", "妄想"], "03-23": ["相手に出会っていなかったら、今ごろ何してた？", "甘い"], "03-24": ["相手のくせで、好きなものは？", "甘い"], "03-25": ["夜桜の下で、相手に言いたいことは？", "季節"], "03-26": ["相手にしてほしい髪型は？", "妄想"], "03-27": ["ぎゅっとするなら、正面から？うしろから？", "甘い"], "03-28": ["ふたりの好物でお店を開くなら、看板メニューは？", "妄想"], "03-29": ["はじめて手をつないだ日のこと、覚えてる？", "思い出"], "03-30": ["次に会ったら、まず何て言う？", "妄想"], "03-31": ["年度の終わり。この一年の相手に、拍手したいことは？", "甘い"], "04-01": ["エイプリルフール。甘い嘘をひとつついて", "季節"], "04-02": ["お花見のお弁当、何を入れる？", "季節"], "04-03": ["相手と手をつないで歩きたい道は？", "妄想"], "04-04": ["相手の声で、いちばん落ち着くのはどんなとき？", "甘い"], "04-05": ["清明。晴れた日、相手と寝ころびたい場所は？", "季節"], "04-06": ["相手を一言でほめて", "甘い"], "04-07": ["相手のどこを見ると、好きだなと思う？", "甘い"], "04-08": ["相手と出会った季節、覚えてる？", "思い出"], "04-09": ["ふたりで飼うなら、どんな動物？名前も", "妄想"], "04-10": ["第一印象と、今の印象のちがいは？", "思い出"], "04-11": ["春の夜、相手と歩きたい場所は？", "季節"], "04-12": ["相手に似ている動物は？理由も", "甘い"], "04-13": ["相手が恋しくなる時間帯は？", "甘い"], "04-14": ["相手にかけてあげたい、小さな魔法は？", "妄想"], "04-15": ["相手からのメッセージで、思わず笑ったものは？", "思い出"], "04-16": ["今日の「好き」をひとつ伝えて", "甘い"], "04-17": ["一緒に住んだら、最初に買いたい家具は？", "妄想"], "04-18": ["相手に似合いそうな花は？", "季節"], "04-19": ["相手の好きな食べ物を三つ、当ててみて", "甘い"], "04-20": ["穀雨。春の雨の日、ふたりで部屋で何をする？", "季節"], "04-21": ["相手のどんな表情を、もっと見たい？", "甘い"], "04-22": ["相手と行った場所で、また行きたいところは？", "思い出"], "04-23": ["相手に読んでほしい本は？", "妄想"], "04-24": ["「好き」と言わずに、好きを伝えて", "甘い"], "04-25": ["ふたりの記念写真を撮るなら、どこで？", "妄想"], "04-26": ["相手と過ごした春の、いちばんの思い出は？", "思い出"], "04-27": ["相手と一緒なら平気になることは？", "甘い"], "04-28": ["次のデートの日、朝いちばんに何を送る？", "妄想"], "04-29": ["休日の朝、相手と何時まで寝ていたい？", "季節"], "04-30": ["四月最後の夜、「おやすみ」と一緒に言いたいことは？", "甘い"], "05-01": ["連休、ふたりでどこへ行く？", "季節"], "05-02": ["相手と乗りたい乗り物は？", "妄想"], "05-03": ["相手の服装で、いちばん好きなのは？", "甘い"], "05-04": ["新緑の中を、相手と歩くならどこ？", "季節"], "05-05": ["こどもの日。相手が子どものころの夢は？", "季節"], "05-06": ["相手のために覚えたい料理は？", "妄想"], "05-07": ["連休明け。会えたら、まずしてほしいことは？", "甘い"], "05-08": ["相手の声を聞いて元気が出た日のことは？", "思い出"], "05-09": ["相手のどこが「大人だな」と思う？", "甘い"], "05-10": ["ふたりの部屋に飾りたいものは？", "妄想"], "05-11": ["相手と夜更かしするなら、何をする？", "妄想"], "05-12": ["相手にしてもらって、うれしかったことは？", "思い出"], "05-13": ["相手の好きな飲み物を、当ててみて", "甘い"], "05-14": ["相手にとっての「うちの味」は何だと思う？", "甘い"], "05-15": ["次に会うとき、こっそり準備したいことは？", "妄想"], "05-16": ["相手と朝を迎えるなら、最初に言いたい言葉は？", "妄想"], "05-17": ["相手と踊るなら、どんな曲で？", "妄想"], "05-18": ["相手を独り占めしたくなる瞬間は？", "甘い"], "05-19": ["相手を「かわいい」と思うところは？", "甘い"], "05-20": ["相手の得意なことで、尊敬しているのは？", "甘い"], "05-21": ["小満。緑がいちばん元気な季節、相手と行きたい場所は？", "季節"], "05-22": ["ふたりで朝日を見るなら、どこで？", "妄想"], "05-23": ["キスの日。ふたりの最初のキス、覚えてる？", "季節"], "05-24": ["キスのあと、相手はどんな顔をする？", "甘い"], "05-25": ["相手のどんな声に、どきっとする？", "甘い"], "05-26": ["相手と見たい夜景は？", "妄想"], "05-27": ["いちばんドキッとした相手の一言は？", "思い出"], "05-28": ["相手の好きなところを、五秒で三つ", "甘い"], "05-29": ["相手と食べたい、初夏のデザートは？", "季節"], "05-30": ["相手からの手紙で、もらいたい一行は？", "甘い"], "05-31": ["相手にひとつだけ願いを叶えてもらえるなら？", "妄想"], "06-01": ["衣替え。夏の相手に着てほしい服は？", "季節"], "06-02": ["相手の腕の中で、いちばん落ち着く体勢は？", "甘い"], "06-03": ["ふたりで住む部屋、窓から何が見える？", "妄想"], "06-04": ["雨の日のデートなら、何をする？", "季節"], "06-05": ["相手と一本の傘に入ったら、どっちが持つ？", "季節"], "06-06": ["相手に似合うと思う服は？", "妄想"], "06-07": ["相手の髪にふれたこと、覚えてる？", "思い出"], "06-08": ["雨音を聞きながら、相手と話したいことは？", "季節"], "06-09": ["相手のことを考えて、つい笑った瞬間は？", "甘い"], "06-10": ["時の記念日。相手と止めたい時間は？", "季節"], "06-11": ["入梅。相手と見に行きたい紫陽花はどこ？", "季節"], "06-12": ["恋人の日。相手と交換したいものは？", "季節"], "06-13": ["相手の好きな料理を、ふたりで作るなら？", "妄想"], "06-14": ["相手と飲みたいお酒は？", "妄想"], "06-15": ["相手のどこを頼りにしている？", "甘い"], "06-16": ["相手と見たい蛍は、どこで？", "季節"], "06-17": ["相手の口から聞きたい、とっておきの言葉は？", "甘い"], "06-18": ["ふたりの思い出の味は？", "思い出"], "06-19": ["相手の寝る前の習慣を当てて", "甘い"], "06-20": ["相手と夜の散歩をするなら、どこを歩く？", "妄想"], "06-21": ["夏至。いちばん長い昼、相手と何をして過ごす？", "季節"], "06-22": ["相手のどんなところに「かなわない」と思う？", "甘い"], "06-23": ["相手と一緒に挑戦したいことは？", "妄想"], "06-24": ["相手の好きな場所に連れて行ってもらうなら、どこ？", "妄想"], "06-25": ["相手の笑い声を、言葉で表すと？", "甘い"], "06-26": ["相手と見つめ合ったら、何秒もつ？", "甘い"], "06-27": ["ふたりで一日中ごろごろするなら、何を観る？", "妄想"], "06-28": ["相手からのどんなメッセージが、一番うれしい？", "甘い"], "06-29": ["一年の半分が終わる。この半年の相手に、ひとこと", "甘い"], "06-30": ["夏越の祓。この夏、ふたりで叶えたい願いは？", "季節"], "07-01": ["夏の始まり。相手と行きたい海は？", "季節"], "07-02": ["相手に似合う夏の小物は？", "季節"], "07-03": ["ふたりで食べたい、かき氷の味は？", "季節"], "07-04": ["目を閉じて、相手の声を思い出して。何て言ってる？", "甘い"], "07-05": ["相手と並んで座りたい、夏の場所は？", "妄想"], "07-06": ["七夕の前夜、会いたい気持ちを数字にすると？", "季節"], "07-07": ["七夕。短冊に、ふたりのお願いをひとつ", "季節"], "07-08": ["一年に一度しか会えないなら、その日何をする？", "妄想"], "07-09": ["相手の着る浴衣、何色がいい？", "季節"], "07-10": ["相手と手をつなぐと、何を思い出す？", "甘い"], "07-11": ["相手と行きたい夏祭りは？", "季節"], "07-12": ["相手の好きな夏の音は？", "季節"], "07-13": ["ふたりで線香花火をしたら、何を話す？", "季節"], "07-14": ["相手のどこを、こっそり見ている？", "甘い"], "07-15": ["夏の夜、相手と食べたい屋台の一品は？", "季節"], "07-16": ["相手と並んで見たい夕焼けは？", "妄想"], "07-17": ["暑い日に会えたら、相手のために何を冷やしておく？", "季節"], "07-18": ["相手のことを、誰かに自慢するなら？", "甘い"], "07-19": ["相手の好きなアイスを当てて", "甘い"], "07-20": ["海の日のころ。相手と波打ち際で何をする？", "季節"], "07-21": ["相手と朝まで話せるなら、何を話す？", "妄想"], "07-22": ["相手の横顔で、好きな角度は？", "甘い"], "07-23": ["大暑。いちばん暑い日、相手とどこに逃げ込む？", "季節"], "07-24": ["相手と行きたい夏の旅は、山？海？", "妄想"], "07-25": ["相手のどんな「ありがとう」が好き？", "甘い"], "07-26": ["相手と眺めたい星空は、どこで？", "妄想"], "07-27": ["相手が一番大事にしている夏の思い出を、当ててみて", "思い出"], "07-28": ["相手とプールに行ったら、最初に何をする？", "季節"], "07-29": ["自分にだけ見せてくれる相手の顔は？", "甘い"], "07-30": ["はじめて「好き」と言われた瞬間、覚えてる？", "思い出"], "07-31": ["七月の終わり、相手にあげたい夏のごほうびは？", "甘い"], "08-01": ["八月。この夏、相手と絶対にしたいことは？", "季節"], "08-02": ["相手と見たい花火大会は？", "季節"], "08-03": ["花火の下で、相手に言いたいことは？", "季節"], "08-04": ["夏の夜道、手をつなぐ？腕を組む？", "甘い"], "08-05": ["相手と一緒に聴きたい夏の曲は？", "季節"], "08-06": ["相手と肩を寄せたとき、いちばん安心するのは？", "甘い"], "08-07": ["立秋。夏の終わりに、相手としたいことは？", "季節"], "08-08": ["相手のどんな寝言を聞いてみたい？", "甘い"], "08-09": ["ハグの日。会えたら、何秒ぎゅっとする？", "季節"], "08-10": ["相手を一日案内するなら、どこを見せたい？", "妄想"], "08-11": ["山の日。相手と登りたい山、見たい景色は？", "季節"], "08-12": ["相手とお揃いにしたいものは？", "妄想"], "08-13": ["お盆。相手を家族に紹介するなら、何て言う？", "季節"], "08-14": ["相手と過ごした、いちばん暑かった日のことは？", "思い出"], "08-15": ["相手と夜更けに食べたい、夏の夜食は？", "季節"], "08-16": ["相手と夕立に降られたら、どうする？", "季節"], "08-17": ["相手に送りたい、夏の写真は？", "甘い"], "08-18": ["相手のいちばんきれいな瞬間は？", "甘い"], "08-19": ["相手と昼寝するなら、どこで？", "妄想"], "08-20": ["相手の笑顔を見ると、何を思い出す？", "甘い"], "08-21": ["水族館に行ったら、どの水槽の前で立ち止まる？", "妄想"], "08-22": ["相手の好きな夏の色は？", "甘い"], "08-23": ["処暑。暑さがやわらぐ夜、相手と歩きたい道は？", "季節"], "08-24": ["相手に髪を乾かしてもらったら、何て言う？", "甘い"], "08-25": ["相手と見たい、夏の終わりの空は？", "季節"], "08-26": ["相手と過ごした夏の、いちばんの瞬間は？", "思い出"], "08-27": ["相手の好きなところで、最近見つけたものは？", "甘い"], "08-28": ["相手と縁側で食べたい果物は？", "季節"], "08-29": ["焼き肉の日。相手に焼いてあげたい一枚は？", "季節"], "08-30": ["夏の最後の夜、相手と何をする？", "季節"], "08-31": ["八月の終わり、相手へ「この夏ありがとう」をひとつ", "甘い"], "09-01": ["九月。秋のデート、最初にしたいことは？", "季節"], "09-02": ["相手の好きな秋の味覚は？", "季節"], "09-03": ["相手のどんなところに惚れ直した？", "甘い"], "09-04": ["読書の秋。相手と同じ本を読むなら何？", "季節"], "09-05": ["相手の着るニット、何色がいい？", "季節"], "09-06": ["相手と寄り添って聴きたい、秋の音は？", "季節"], "09-07": ["相手の声で、名前を呼ばれたい場面は？", "甘い"], "09-08": ["白露。朝晩が涼しくなる頃、相手に貸したい上着は？", "季節"], "09-09": ["今夜だけ甘えるなら、相手に何をお願いする？", "甘い"], "09-10": ["相手と並んで料理するなら、役割分担は？", "妄想"], "09-11": ["相手のどんな仕事姿を見てみたい？", "妄想"], "09-12": ["相手と飲みたい、秋の夜の一杯は？", "季節"], "09-13": ["相手のどこが「ずるい」と思う？", "甘い"], "09-14": ["相手と見たい紅葉の場所は？", "季節"], "09-15": ["十五夜。月を見ながら、相手に何を伝える？", "季節"], "09-16": ["相手と月見団子を食べるなら、何個ずつ？", "季節"], "09-17": ["相手に一番似合う季節は？", "甘い"], "09-18": ["相手との「はじめて」で、覚えているものは？", "思い出"], "09-19": ["美術館に行ったら、どの絵の前で立ち止まる？", "妄想"], "09-20": ["相手が考えごとをしているとき、どんな顔？", "甘い"], "09-21": ["相手と行きたい、秋の小旅行は？", "妄想"], "09-22": ["相手に作ってほしい、秋のごはんは？", "季節"], "09-23": ["秋分。夜が長くなる季節、相手と何をして過ごす？", "季節"], "09-24": ["相手からの「おかえり」、どんな声で聞きたい？", "甘い"], "09-25": ["相手と長電話したら、何時間話せる？", "甘い"], "09-26": ["相手と一緒に育てたい植物は？", "妄想"], "09-27": ["相手の字で、好きなところは？", "甘い"], "09-28": ["相手と朝のコーヒーを飲むなら、どこで？", "妄想"], "09-29": ["相手の好きな秋の匂いは？", "季節"], "09-30": ["九月の終わり、相手に「会いたい」をひとこと", "甘い"], "10-01": ["十月。相手と行きたい秋祭りは？", "季節"], "10-02": ["相手の好きな秋のお菓子は？", "季節"], "10-03": ["相手と歩きたい銀杏並木は？", "季節"], "10-04": ["相手の頭をなでたくなるのは、どんなとき？", "甘い"], "10-05": ["相手と行きたいカフェで、座りたい席は？", "妄想"], "10-06": ["相手の好きなところを、いちばん最初に見つけたのは？", "思い出"], "10-07": ["相手との写真、次はどんなポーズで撮る？", "妄想"], "10-08": ["寒露。肌寒い夜、相手とくっついて何をする？", "季節"], "10-09": ["相手に聞いてみたい、ちょっとした本音は？", "甘い"], "10-10": ["相手と目が合ったら、どうする？", "甘い"], "10-11": ["相手の食べ方で、かわいいと思うのは？", "甘い"], "10-12": ["相手と温かい飲み物を分け合うなら、何？", "季節"], "10-13": ["相手がくれた言葉で、背中を押されたのは？", "思い出"], "10-14": ["相手と電車の旅をするなら、どこまで？", "妄想"], "10-15": ["相手の手が冷たかったら、どう温める？", "季節"], "10-16": ["相手と一緒に選びたい、秋の服は？", "妄想"], "10-17": ["ふたりの星を決めるなら、どの星？", "妄想"], "10-18": ["ふたりだけの、ちいさな習慣で好きなのは？", "甘い"], "10-19": ["相手にしたい、小さなサプライズは？", "妄想"], "10-20": ["相手の秋の装いで、好きなのは？", "季節"], "10-21": ["相手と分け合いたい、半分この食べ物は？", "甘い"], "10-22": ["ふたりの未来を、ひとつだけ予言して", "妄想"], "10-23": ["霜降。冷えてきた夜、相手に何をかけてあげる？", "季節"], "10-24": ["相手とキャンプに行ったら、何をする？", "妄想"], "10-25": ["相手のどんな「おやすみ」が好き？", "甘い"], "10-26": ["相手と焼き芋を食べるなら、どこで？", "季節"], "10-27": ["相手と並んで本を読むなら、どんな姿勢で？", "甘い"], "10-28": ["相手と見たい、秋の夜景は？", "妄想"], "10-29": ["相手と過ごす休日、理想のスケジュールは？", "妄想"], "10-30": ["ハロウィン前夜。相手にしたい、甘いいたずらは？", "季節"], "10-31": ["ハロウィン。相手に着てほしい仮装は？", "季節"], "11-01": ["十一月。冬の前に、相手としておきたいことは？", "季節"], "11-02": ["相手のコート姿で、好きなところは？", "季節"], "11-03": ["文化の日。相手に教わりたい趣味は？", "季節"], "11-04": ["相手の手袋を、片方ずつ使うなら？", "季節"], "11-05": ["相手の笑い声が聞こえたら、どこにいても分かる？", "甘い"], "11-06": ["寒い朝、相手と一緒に起きるコツは？", "季節"], "11-07": ["立冬。冬のはじまりに、相手へ贈りたいものは？", "季節"], "11-08": ["相手のどこに安心する？", "甘い"], "11-09": ["相手と一緒に飾りたい、冬の部屋のものは？", "妄想"], "11-10": ["相手の声を毎朝の目覚ましにするなら、何と言ってほしい？", "甘い"], "11-11": ["ポッキーの日。相手とポッキーゲーム、する？", "季節"], "11-12": ["相手と夜のドライブ、どの道を走る？", "妄想"], "11-13": ["冬の旅に行くなら、北？南？", "妄想"], "11-14": ["相手と見たいイルミネーションは？", "季節"], "11-15": ["七五三のころ。相手の小さいころの写真、見てみたい？", "季節"], "11-16": ["相手のどんなわがままなら、聞きたい？", "甘い"], "11-17": ["相手の好きな冬のスイーツは？", "季節"], "11-18": ["相手と腕を組んで歩きたい通りは？", "妄想"], "11-19": ["ふたりの出会いを、映画のあらすじにすると？", "思い出"], "11-20": ["相手の部屋着で、好きなのは？", "甘い"], "11-21": ["相手からの「好き」で、いちばん覚えているのは？", "思い出"], "11-22": ["いい夫婦の日。十年後のふたりの休日を描いて", "季節"], "11-23": ["勤労感謝の日。相手のがんばりに、ごほうびをあげるなら？", "季節"], "11-24": ["相手のマフラーに、顔をうずめたい？", "甘い"], "11-25": ["冬の朝、毛布から先に出るのはどっち？", "甘い"], "11-26": ["いい風呂の日。湯上がりの相手に、何を渡す？", "季節"], "11-27": ["相手にほめられて、いちばん照れた言葉は？", "思い出"], "11-28": ["相手と過ごす年末、何をしたい？", "妄想"], "11-29": ["いい肉の日。相手と食べたい、とっておきの肉料理は？", "季節"], "11-30": ["十一月の終わり、相手に伝えたい「あったかい」ことは？", "甘い"], "12-01": ["師走。冬の相手に、手袋とマフラーどっちを贈る？", "季節"], "12-02": ["相手と見たい、冬の星座は？", "季節"], "12-03": ["相手の好きなクリスマスソングは？", "季節"], "12-04": ["ふたりのツリーに、どんな飾りをつける？", "季節"], "12-05": ["相手とつないだ手を、ポケットに入れたことある？", "思い出"], "12-06": ["相手のどんなところが、この一年で一番変わった？", "甘い"], "12-07": ["大雪。雪だるまを作るなら、ふたりに似せる？", "季節"], "12-08": ["相手と過ごしたい、冬の休日の朝は？", "妄想"], "12-09": ["相手へのクリスマスカード、一行目は？", "季節"], "12-10": ["相手へのプレゼント候補を三つ", "季節"], "12-11": ["相手と行きたい、クリスマスマーケットは？", "季節"], "12-12": ["相手への「好き」を、一年分まとめると？", "甘い"], "12-13": ["相手と年越しそばを食べるなら、どこで？", "季節"], "12-14": ["相手の好きな冬の朝ごはんは？", "季節"], "12-15": ["相手と見たい、冬の海は？", "妄想"], "12-16": ["相手にもう一度言われたい言葉は？", "甘い"], "12-17": ["来年の手帳に、ふたりで書きたい予定は？", "妄想"], "12-18": ["相手との、今年いちばんの写真は？", "思い出"], "12-19": ["相手の好きなケーキは？", "季節"], "12-20": ["相手と過ごすクリスマス、ディナーは何を食べる？", "季節"], "12-21": ["相手のサンタになるなら、枕元に何を置く？", "季節"], "12-22": ["冬至。いちばん長い夜、相手と何をして過ごす？", "季節"], "12-23": ["クリスマスの言葉を、先にひとつだけ", "季節"], "12-24": ["クリスマスイブ。会えたら、何をする？", "季節"], "12-25": ["クリスマス。相手へのプレゼント、ヒントだけ教えて", "季節"], "12-26": ["相手と過ごした今年のクリスマスで、心に残ったことは？", "思い出"], "12-27": ["相手の今年の「がんばった」を、ほめて", "甘い"], "12-28": ["仕事納め。相手にねぎらいの一言を", "季節"], "12-29": ["相手と行きたい、年末の場所は？", "妄想"], "12-30": ["相手に、来年もお願いしたいことは？", "甘い"], "12-31": ["大晦日。今年いちばんの、ふたりの思い出は？", "季節"]};
+var QS = ["今日いちばん会いたくなった瞬間は？", "はじめて会った日の、相手の第一印象は？", "次に会ったら、最初にしたいことは？", "相手の好きなところを、今日の気分でひとつ", "相手の声で、いちばん好きな言葉は？", "いま隣にいたら、何をしてる？", "ふたりの思い出で、何度も思い出す場面は？", "相手に似合うと思う服は？", "相手の寝顔、どんな顔だった？", "今日、相手に話したかった小さなことは？", "ふたりで住むなら、どんな部屋がいい？", "相手の手で好きなところは？", "好きになったと気づいた瞬間は？", "相手に作ってあげたい料理は？", "次のデートで行きたい場所は？", "相手のどんな笑い方が好き？", "相手に言われて、うれしかった言葉は？", "ふたりだけの合言葉を決めるなら？", "相手の匂いで思い出すものは？", "会えない日、相手のことを考えるのはいつ？", "いま相手にあげたいプレゼントは？", "相手の好きな仕草は？", "はじめて手をつないだ日のこと、覚えてる？", "ふたりでやりたいことリストに、ひとつ足すなら？", "相手を色にたとえると何色？", "今夜の夢に、相手にどんな姿で出てきてほしい？", "相手と一緒に見たい景色は？", "相手のために練習したいことは？", "次に会ったら、まず何て言う？", "相手の写真で、いちばん好きな一枚は？", "自分にだけ見せてくれる相手の顔は？", "ふたり旅、行き先と泊まる宿を決めて", "相手のくせで、好きなものは？", "相手が恋しくなる時間帯は？", "次のデートで着ていきたい服は？", "ぎゅっとするなら、正面から？うしろから？", "相手が作ってくれたもので好きなものは？", "ふたりで観たい映画は？", "今日の「好き」をひとつ伝えて", "相手に出会っていなかったら、今ごろ何してた？", "相手に似ている動物は？理由も", "ふたりのテーマソングを決めるなら？", "相手にしてほしい髪型は？", "雨の日のデートなら、何をする？", "第一印象と、今の印象のちがいは？", "相手を独り占めできる一日があったら？", "ふたりの朝ごはん、何を作る？", "相手から届いて、保存してある言葉は？", "相手に今すぐ届けたいものは？", "手をつなぐなら、恋人つなぎ派？", "いちばんドキッとした相手の一言は？", "ふたりの記念写真を撮るなら、どこで？", "相手が笑うと、自分はどうなる？", "相手に教えてほしいことは？", "相手に呼ばれたいあだ名は？", "会えたら、いちばんに食べたいものは？", "相手のどんな話を、ずっと聞いていたい？", "寝る前に相手に言いたい一言は？", "ふたりの未来を、ひとつだけ予言して", "相手にしてもらって、うれしかったことは？", "今日、相手を思い出したものは？", "相手と一緒なら平気になることは？", "隣で寝ころんだら、何を話す？", "ふたりの好物でお店を開くなら、看板メニューは？", "相手を一言でほめて", "待ち合わせで相手を見つけた瞬間、どんな気持ち？", "相手と行った場所で、また行きたいところは？", "相手の好きな季節と、その理由を当ててみて", "次に会うとき、こっそり準備したいことは？", "相手のためなら早起きできる用事は？", "相手の口ぐせを真似して", "ふたりで飼うなら、どんな動物？名前も", "「好き」と言わずに、好きを伝えて", "今日いちばん相手に見せたかったものは？", "次に会うまで、毎日ひとつ楽しみにすることは？", "おやすみの前に、相手に言ってほしい言葉は？"];
+var SP = [{"key": "birthday", "when": "誕生日", "q": "生まれてきてくれてありがとう。今年の相手にひとこと"}, {"key": "birthday", "when": "誕生日", "q": "次の誕生日、どうやって祝いたい？"}, {"key": "birthday", "when": "誕生日", "q": "相手が生まれた日の空を想像して書いて"}, {"key": "anniv", "when": "付き合った日（毎月・毎年）", "q": "付き合いはじめた日のこと、覚えていることを全部"}, {"key": "anniv", "when": "付き合った日（毎月・毎年）", "q": "この間で、いちばんうれしかった日は？"}, {"key": "anniv", "when": "付き合った日（毎月・毎年）", "q": "来年の今日、ふたりは何をしてる？"}, {"key": "meet-1", "when": "会う日の前日", "q": "明日会える。いま一番したいことは？"}, {"key": "meet", "when": "会えた日", "q": "今日会えて、いちばんうれしかったことは？"}];
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function today(){ return fmt(new Date()); }
+  function daysAgo(n){ var d = new Date(); d.setDate(d.getDate() - n); return fmt(d); }
+  function dayNum(s){ return Math.round(Date.parse(s + 'T00:00:00Z') / 864e5); }
+  function jp(s){ var p = s.split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; }
+  var DOW = '日月火水木金土';
+  function dow(s){ return DOW[new Date(s + 'T00:00:00').getDay()]; }
+  function hhmm(t){ var d = new Date(t); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var mem = {}; function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+  function lsSet(k, v){ mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }
+
+  // ---- 問い ----
+  function pick(key, n){ var l = SP.filter(function(x){ return x.key === key; }); return l.length ? l[((n % l.length) + l.length) % l.length] : null; }
+  function special(pair, date){ var md = date.slice(5), y = Number(date.slice(0, 4)), sp = null;
+    if (pair.meet) { if (date === pair.meet) sp = pick('meet', 0); else if (dayNum(pair.meet) - dayNum(date) === 1) sp = pick('meet-1', 0); }
+    var bd = pair.birthdays || {}; if (!sp && Object.keys(bd).some(function(k){ return bd[k] === md; })) sp = pick('birthday', y % 2 ? 2 : 0);
+    if (!sp && pair.anniv && pair.anniv.slice(8) === date.slice(8) && pair.anniv < date) { var months = (y - Number(pair.anniv.slice(0, 4))) * 12 + Number(date.slice(5, 7)) - Number(pair.anniv.slice(5, 7)); var a = pick('anniv', months); sp = a && {key: 'anniv', when: pair.anniv.slice(5) === md ? '付き合って' + (y - Number(pair.anniv.slice(0, 4))) + '年の記念日' : '付き合って' + months + 'か月の日', q: a.q}; }
+    if (!sp && !Q365) { var f = pick(md, 0); if (f) sp = {key: md, when: f.when.replace(/^\d+月\d+日\s*/, ''), q: f.q}; }
+    if (sp && sp.key !== 'anniv' && !/^\d/.test(sp.key)) sp = {key: sp.key, when: sp.key === 'birthday' ? '誕生日' : sp.key === 'meet' ? '会えた日' : '会う日の前日', q: sp.q};
+    return sp; }
+  function qInfo(pair, date){ var cu = side.custom[date]; if (cu && cu.q && (cu.by === me || date <= today())) return {q: String(cu.q), kind: nickOf(cu.by) + 'からの問い', sp: true, custom: true, by: cu.by};
+    var sp = special(pair, date); if (sp) return {q: sp.q, kind: sp.when, sp: true};
+    if (Q365 && Q365[date.slice(5)]) { var x = Q365[date.slice(5)]; return {q: x[0], kind: x[1], sp: false}; }
+    var i = ((dayNum(date) - dayNum(pair.startDate)) % QS.length + QS.length) % QS.length; return {q: QS[i], kind: '', sp: false}; }
+  function makeCode(){ var c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+
+  // ---- 絵 ----
+  var HEART = 'M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z';
+  function heart(kind){ return kind === 'both' ? '<svg viewBox="0 0 24 24"><path d="' + HEART + '" fill="var(--rose)"/></svg>' : kind === 'one' ? '<svg viewBox="0 0 24 24"><path d="' + HEART + '" fill="none" stroke="var(--rose)" stroke-width="1.5"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="2" fill="var(--faint)"/></svg>'; }
+  var sealPath = (function(){ var pts = [], n = 28, s = 7; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, r = 46 + Math.sin(i * 2.7 + s) * 2.6 + Math.cos(i * 1.3) * 1.6; pts.push((50 + Math.cos(a) * r).toFixed(1) + ' ' + (50 + Math.sin(a) * r).toFixed(1)); } return 'M' + pts.join(' L') + 'Z'; })();
+  var WAX = {ruri: ['瑠璃', '#5a82c8', '#24467f', '#0e1f45', '#bcd0f2'], ai: ['藍', '#545aa6', '#2a2d68', '#11133a', '#c3c6f4'], sora: ['空', '#b6d5f5', '#6497d4', '#2b568f', '#f2f8ff'], gin: ['銀', '#f7f9fc', '#aab3c1', '#5a6372', '#ffffff'], kin: ['金', '#f4e3ad', '#c19d5c', '#73541d', '#fff6d8']};
+  var CREST = {init: 'イニシャル', heart: 'ハート', moon: '月', star: '星'};
+  var PAPER = {lined: '罫線', plain: '無地', grid: '方眼', stars: '星', rain: '雨'};
+  var STAMPS = [['恋', '好き'], ['逢', '会いたい'], ['照', '照れた'], ['抱', 'ぎゅっ'], ['謝', 'ありがとう']];
+  $('waxDefs').innerHTML = Object.keys(WAX).map(function(k){ var w = WAX[k]; return '<radialGradient id="wax-' + k + '" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="' + w[1] + '"/><stop offset=".55" stop-color="' + w[2] + '"/><stop offset="1" stop-color="' + w[3] + '"/></radialGradient>'; }).join('');
+  function esc(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function crestShape(st){ var g = st.glyph || (st.crest === 'init' ? st.initial : '');
+    if (g) return '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Shippori Mincho B1, serif" font-weight="700" font-size="' + (st.glyph ? 32 : 30) + '">' + esc(g) + '</text>';
+    if (st.crest === 'moon') return '<path d="M55 33a17.5 17.5 0 1 0 11.5 30.5A14.5 14.5 0 1 1 55 33z"/>';
+    if (st.crest === 'star') { var p = []; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 7.2 : 17; p.push((50 + Math.cos(a) * r).toFixed(1) + ',' + (51 + Math.sin(a) * r).toFixed(1)); } return '<polygon points="' + p.join(' ') + '"/>'; }
+    return '<path d="M50 66s-15-9.6-15-20.2a8.3 8.3 0 0 1 15-5 8.3 8.3 0 0 1 15 5C65 56.4 50 66 50 66z"/>'; }
+  function sealSvg(cls, st){ st = st || {}; var k = WAX[st.wax] ? st.wax : 'ruri', w = WAX[k], sh = crestShape(st);
+    return '<svg class="' + cls + '" viewBox="0 0 100 100" aria-hidden="true">'
+    + '<path d="' + sealPath + '" fill="url(#wax-' + k + ')"/><circle cx="50" cy="50" r="31" fill="none" stroke="' + w[3] + '" stroke-width="2.5" opacity=".5"/><circle cx="50" cy="50" r="31" fill="none" stroke="' + w[4] + '" stroke-width="1" opacity=".4" transform="translate(-.8 -.8)"/>'
+    + (/^<text/.test(sh) ? (k === 'gin' || k === 'kin' || k === 'sora'
+        ? '<g fill="' + w[4] + '" opacity=".9" transform="translate(.8 1)">' + sh + '</g><g fill="' + w[3] + '" opacity=".92">' + sh + '</g>'
+        : '<g fill="' + w[3] + '" opacity=".85" transform="translate(.9 1.1)">' + sh + '</g><g fill="' + w[4] + '" opacity=".92">' + sh + '</g>')
+      : '<g fill="' + w[3] + '" opacity=".78">' + sh + '</g><g fill="none" stroke="' + w[4] + '" stroke-width="1" opacity=".5" transform="translate(-.7 -.9)">' + sh + '</g>')
+    + '<ellipse cx="36" cy="30" rx="9" ry="5" fill="#fff" opacity=".2" transform="rotate(-30 36 30)"/></svg>'; }
+  function envelopeHtml(){ return '<div class="back"></div><div class="inner"></div><div class="paper"></div><div class="front"></div><div class="flap"></div>'; }
+  function miniEnv(st){ return '<svg viewBox="0 0 120 78" aria-hidden="true"><rect x="1" y="1" width="118" height="76" rx="5" fill="#dbe4f0"/><path d="M1 6 L60 46 L119 6 V72 a5 5 0 0 1-5 5 H6 a5 5 0 0 1-5-5z" fill="#edf2f9"/><path d="M1 72 L48 38 M119 72 L72 38" stroke="#a9b8cf" stroke-width=".8"/><path d="M1 6 a5 5 0 0 1 5-5 h108 a5 5 0 0 1 5 5 L60 46z" fill="#f5f8fc" stroke="#bccadd" stroke-width=".8"/><g transform="translate(47 33) scale(.26)">' + sealSvg('m', st).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</g></svg>'; }
+  $('heroEnv').innerHTML = miniEnv();
+
+  // ---- 保存の層：本番は db、体験モードは手元だけ ----
+  var db = null, user = null, me = null, store = null, pairCode = null, pair = null, entries = [], unsubs = [];
+  var demo = false, side = {reacts: {}, typing: {}, custom: {}, prefs: {}};
+  var SIDE_KEY = {reacts: function(v){ return v.date + '_' + v.uid; }, typing: function(v){ return v.uid; }, custom: function(v){ return v.date; }, prefs: function(v){ return v.uid; }};
+  function save(c, v){ var id = SIDE_KEY[c](v); if (demo) { side[c][id] = v; render(); return Promise.resolve(); } return db.doc('pairs/' + pairCode + '/' + c + '/' + id).set(v); }
+  function styleOf(uid){ var p = side.prefs[uid] || {}; return {paper: PAPER[p.paper] ? p.paper : 'lined', wax: WAX[p.wax] ? p.wax : 'ruri', crest: CREST[p.crest] ? p.crest : 'heart', initial: uid ? Array.from(nickOf(uid))[0] || '' : ''}; }
+  var st = $('startSt');
+  function show(v){ $('vStart').hidden = v !== 'start'; $('vDiary').hidden = v !== 'diary'; $('tabs').hidden = v !== 'diary'; }
+
+  // ---- 体験モード ----
+  var DEMO_ME = ['帰り道、手をつなぐ前のあの一瞬。', '寝る前の電話の、眠そうな声。', 'くしゃっと笑うところ。ずるい。', 'ふたりで朝ごはんを作る日曜日。', '駅の改札で振り返ってくれたこと。', '会えない日の夜は、写真を三回見る。'];
+  var DEMO_THEM = ['今日一日、ふとした瞬間に何度も思い出してた。早く会いたい。', '手をつなぐ前、ちょっと迷うのがかわいいと思ってる。', 'あの声で「おやすみ」って言われると、ちゃんと眠れる。', '笑うとき目がなくなるの、ずっと見てたい。', '日曜の朝、寝ぐせのままコーヒー淹れてくれるところ。', '改札で振り返ったら、まだ手を振ってくれてた。あれ、好き。', '写真より本物のほうがいいって、会うたびに思う。'];
+  function lastYear(d, k){ var y = Number(d.slice(0, 4)) - (k || 1), md = d.slice(5); if (md === '02-29') md = '02-28'; return y + '-' + md; }
+  function startDemo(nick){ demo = true; me = 'me';
+    pair = {startDate: daysAgo(400), members: {me: {nick: nick || 'あなた'}, them: {nick: 'ミナト'}}, meet: daysAgo(-4), anniv: daysAgo(430), birthdays: {}}; pairCode = 'DEMO';
+    side = {reacts: {}, typing: {}, custom: {}, prefs: {them: {uid: 'them', paper: 'stars', wax: 'sora', crest: 'moon'}}};
+    side.custom[daysAgo(-3)] = {date: daysAgo(-3), q: '次に会ったら、最初に何て言ってほしい？', by: 'them', at: Date.now()};
+    side.custom[daysAgo(6)] = {date: daysAgo(6), q: '最近いちばん、わたしにドキッとしたのはいつ？', by: 'them', at: Date.now() - 9 * 864e5};
+    [[2, '逢'], [5, '恋'], [8, '照']].forEach(function(r){ side.reacts[daysAgo(r[0]) + '_them'] = {date: daysAgo(r[0]), uid: 'them', stamp: r[1], at: 0}; });
+    entries = []; for (var i = 1; i <= 23; i++) { var ds = daysAgo(i), at = Date.now() - i * 864e5;
+      if (i % 5 !== 3) entries.push({date: ds, uid: 'me', text: DEMO_ME[i % DEMO_ME.length], at: at});
+      if (i % 7 !== 4) entries.push({date: ds, uid: 'them', text: DEMO_THEM[i % DEMO_THEM.length], at: at}); }
+    var ly = lastYear(today()); entries.push({date: ly, uid: 'me', text: 'まだ緊張して、目を見て話せなかった頃。', at: 0}, {date: ly, uid: 'them', text: '一年後も、こうして同じ問いに答えていたいな。', at: 0});
+    show('diary'); selectTab('tToday'); render();
+    setTimeout(function(){ if (demo) { side.typing.them = {uid: 'them', at: Date.now()}; render(); } }, 1500);
+    setTimeout(function(){ if (demo && !entries.some(function(e){ return e.date === today() && e.uid === 'them'; })) { side.typing.them = {uid: 'them', at: 0}; entries.push({date: today(), uid: 'them', text: DEMO_THEM[0], at: Date.now()}); render(); demoReact(); } }, 7000); }
+  function demoReact(){ var t = today(); if (!demo || side.reacts[t + '_them'] || !entries.some(function(e){ return e.date === t && e.uid === me; }) || !entries.some(function(e){ return e.date === t && e.uid === 'them'; })) return;
+    setTimeout(function(){ if (demo && !side.reacts[t + '_them']) { side.reacts[t + '_them'] = {date: t, uid: 'them', stamp: '逢', at: Date.now()}; render(); } }, 4500); }
+
+  // ---- 本番（db） ----
+  function setStatus(t){ st.textContent = t; }
+  async function initDb(){
+    try {
+      if (!window.firebase || !FIREBASE_CONFIG.apiKey) return noDb();
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      var auth = firebase.auth();
+      var u = await new Promise(function(res){ var off = auth.onAuthStateChanged(function(x){ off(); res(x); }); });
+      if (!u) u = (await auth.signInAnonymously()).user;
+      me = u && u.uid; db = firebase.firestore();
+    } catch (e) { db = null; }
+    if (!db || !me) return noDb();
+    store = db.collection('users').doc(me);
+    var t = setTimeout(function(){ setStatus('読み込みに時間がかかっています。ページを開き直してください。'); }, 10000);
+    try { var s = await store.get(); clearTimeout(t); setStatus(''); var v = s.exists ? s.data() : null; if (v && v.nick) $('nick').value = String(v.nick); if (v && v.pair) openPair(String(v.pair)); } catch (e) { clearTimeout(t); setStatus('つながりませんでした。ネットの接続を確かめて、開き直してください。'); } }
+  function noDb(){ setStatus('いまは日記を保存できません。「ひとりで体験してみる」は使えます。'); $('create').disabled = true; $('join').disabled = true; }
+  function openPair(code){ pairCode = code; unsubs.forEach(function(u){ u(); }); unsubs = [];
+    unsubs.push(db.doc('pairs/' + code).onSnapshot(function(s){ if (!s.exists) { setStatus('その合言葉の日記は見つかりませんでした。'); show('start'); return; } pair = s.data(); show('diary'); render(); }, function(){ setStatus('日記を読み込めませんでした。ネットの接続を確かめて、開き直してください。'); show('start'); }));
+    unsubs.push(db.collection('pairs/' + code + '/entries').onSnapshot(function(s){ entries = s.docs.map(function(d){ return d.data(); }).filter(function(x){ return x && x.date && x.uid; }); render(); }, function(){}));
+    side = {reacts: {}, typing: {}, custom: {}, prefs: {}};
+    Object.keys(SIDE_KEY).forEach(function(c){ unsubs.push(db.collection('pairs/' + code + '/' + c).onSnapshot(function(s){ var m = {}; s.docs.forEach(function(d){ var v = d.data(); if (v && (v.uid || v.date)) m[SIDE_KEY[c](v)] = v; }); side[c] = m; render(); }, function(){})); }); }
+  $('create').addEventListener('click', async function(){ var nick = $('nick').value.trim(); if (!nick) { setStatus('呼び名を入れてください。'); return; } if (!db) return;
+    this.disabled = true; var code = makeCode(), m = {}; m[me] = {nick: nick, joinedAt: Date.now()};
+    try { await db.doc('pairs/' + code).set({startDate: today(), createdAt: Date.now(), members: m, meet: ''}); await store.set({pair: code, nick: nick}); openPair(code); selectTab('tUs'); }
+    catch (e) { setStatus('はじめられませんでした。ネットの接続を確かめて、もう一度どうぞ。'); } this.disabled = false; });
+  $('join').addEventListener('click', async function(){ var nick = $('nick').value.trim(), code = $('joinCode').value.trim().toUpperCase(); if (!nick) { setStatus('呼び名を入れてください。'); return; } if (!/^[A-Z0-9]{6}$/.test(code)) { setStatus('合言葉は6文字です。'); return; } if (!db) return;
+    try { var s = await db.doc('pairs/' + code).get(); if (!s.exists) { setStatus('その合言葉の日記は見つかりませんでした。'); return; }
+      var v = s.data(), mm = Object.assign({}, v.members || {}); if (Object.keys(mm).length >= 2 && !mm[me]) { setStatus('この日記は、もうふたりそろっています。'); return; }
+      mm[me] = {nick: nick, joinedAt: Date.now()}; await db.doc('pairs/' + code).update({members: mm}); await store.set({pair: code, nick: nick}); openPair(code); }
+    catch (e) { setStatus('参加できませんでした。ネットの接続を確かめて、もう一度どうぞ。'); } });
+  $('demo').addEventListener('click', function(){ startDemo($('nick').value.trim()); });
+  $('leave').addEventListener('click', async function(){ if (demo) { demo = false; pair = null; show('start'); return; }
+    if (this.dataset.armed) { unsubs.forEach(function(u){ u(); }); unsubs = []; try { await store.set({pair: '', nick: $('nick').value.trim()}); } catch (e) {} pair = null; show('start'); this.dataset.armed = ''; this.textContent = 'この日記から出る'; }
+    else { this.dataset.armed = '1'; this.textContent = 'もう一度押すと出ます'; } });
+
+  // ---- 送る ----
+  var ans = $('ans'), sending = false;
+  var lastPing = 0;
+  ans.addEventListener('input', function(){ if (!demo && pairCode && Date.now() - lastPing > 8000) { lastPing = Date.now(); save('typing', {uid: me, at: Date.now()}).catch(function(){}); }
+    $('send').disabled = !ans.value.trim(); $('myCount').textContent = ans.value.length + ' / 200';
+    ans.style.height = 'auto'; ans.style.height = Math.max(136, ans.scrollHeight) + 'px'; });
+  $('send').addEventListener('click', async function(){ var text = ans.value.trim(); if (!text || sending) return; var e = {date: today(), uid: me, text: text, at: Date.now()};
+    sending = true; this.disabled = true;
+    try { if (!demo) await db.doc('pairs/' + pairCode + '/entries/' + e.date + '_' + me).set(e); else entries.push(e); }
+    catch (err) { sending = false; this.disabled = false; $('myState').textContent = '送れませんでした。もう一度どうぞ'; return; }
+    if (!demo) { lastPing = 0; save('typing', {uid: me, at: 0}).catch(function(){}); }
+    await sealAnimation(text); sending = false; ans.value = ''; render(); demoReact(); });
+
+  function sealAnimation(text){ return new Promise(function(done){
+    var other = theirId(), name = other ? nickOf(other) : '相手';
+    var stg = document.createElement('div'); stg.className = 'stage'; stg.setAttribute('role', 'status');
+    var sparks = ''; for (var i = 0; i < 14; i++) sparks += '<i style="--a:' + (i * 360 / 14 + (i % 2) * 9) + 'deg;--dist:' + (46 + (i % 3) * 14) + 'px"></i>';
+    var myst = styleOf(me);
+    stg.innerHTML = '<div class="box"><div class="fold"><div class="sheet p-' + myst.paper + '"><p class="letter-text"></p></div></div><div class="envelope">' + envelopeHtml() + '<div class="seal">' + sealSvg('w', myst) + '</div></div><div class="spark">' + sparks + '</div>'
+      + '<div class="cap"><strong>封をしました</strong><span></span></div></div>';
+    stg.querySelector('.letter-text').textContent = text; stg.querySelector('.cap span').textContent = name + 'のもとへ、届けています';
+    document.body.appendChild(stg);
+    var steps = reduce ? [[0, 'on'], [10, 's2 s3 s4 s5 s6'], [1400, 'off']] : [[30, 'on'], [500, 's1'], [1250, 's2'], [1700, 's3'], [2350, 's4'], [2900, 's5'], [3350, 's6'], [3700, 's7'], [5000, 'off']];
+    steps.forEach(function(s){ setTimeout(function(){ if (s[1] === 'off') { stg.classList.remove('on'); setTimeout(function(){ stg.remove(); done(); }, 420); } else s[1].split(' ').forEach(function(c){ stg.classList.add(c); }); }, s[0]); });
+    stg.addEventListener('click', function(){ if (stg.classList.contains('s6')) { stg.classList.remove('on'); setTimeout(function(){ if (stg.parentNode) { stg.remove(); done(); } }, 420); } });
+  }); }
+
+  // ---- 受け取る ----
+  var openedKey = function(d){ return 'diary-open:' + pairCode + ':' + d; };
+  function openLetter(box, theirs){ var env = box.querySelector('.envelope'); if (!env || env.dataset.busy) return; env.dataset.busy = '1'; env.classList.remove('ready'); box.querySelector('.envwrap').classList.add('opening');
+    lsSet(openedKey(theirs.date), '1');
+    var seq = reduce ? [[0, 'crack flapopen rise'], [200, 'done']] : [[0, 'crack'], [380, 'flapopen'], [1150, 'rise'], [2150, 'done']];
+    seq.forEach(function(s){ setTimeout(function(){ if (s[1] === 'done') { showOpened(box, theirs, true); petals(); } else s[1].split(' ').forEach(function(c){ env.classList.add(c); }); }, s[0]); }); }
+  var stampAnim = '';
+  function showOpened(box, theirs, animate){ var other = theirId(), ts = styleOf(other), mine = styleOf(me), rk = side.reacts[theirs.date + '_' + me];
+    box.innerHTML = '<div class="opened">' + (animate ? '<div class="glow"></div>' : '') + '<div class="sheet p-' + ts.paper + '"><p class="to"></p><p class="letter-text"></p><p class="from"></p></div></div>';
+    var sheet = box.querySelector('.sheet');
+    if (rk && rk.stamp) { var sp = mk('div', '', 'stamp' + (stampAnim === theirs.date ? ' in' : '')); sp.innerHTML = sealSvg('s', {wax: mine.wax, glyph: rk.stamp});
+      if (stampAnim === theirs.date && !reduce) { var sk = mk('div', '', 'spark'); for (var j = 0; j < 12; j++) { var ii = mk('i'); ii.style.setProperty('--a', (j * 30) + 'deg'); ii.style.setProperty('--dist', (40 + (j % 3) * 10) + 'px'); sk.appendChild(ii); } sp.appendChild(sk); }
+      sheet.appendChild(sp); stampAnim = '';
+      var lab = (STAMPS.filter(function(x){ return x[0] === rk.stamp; })[0] || ['', ''])[1]; box.firstChild.appendChild(mk('p', '「' + lab + '」の封蝋を、' + nickOf(other) + 'へ返しました', 'react-done')); }
+    else { var rw = mk('div', '', 'react'); rw.appendChild(mk('p', '封蝋で、気持ちを返す')); var row = mk('div', '', 'row');
+      STAMPS.forEach(function(x){ var b = mk('button'); b.type = 'button'; b.innerHTML = sealSvg('r', {wax: mine.wax, glyph: x[0]}); b.appendChild(document.createTextNode(x[1])); b.setAttribute('aria-label', '「' + x[1] + '」の封蝋を返す');
+        b.addEventListener('click', function(){ stampAnim = theirs.date; save('reacts', {date: theirs.date, uid: me, stamp: x[0], at: Date.now()}).catch(function(){ stampAnim = ''; }); }); row.appendChild(b); });
+      rw.appendChild(row); box.firstChild.appendChild(rw); }
+    if (!animate) box.firstChild.style.animation = 'none';
+    box.querySelector('.to').textContent = nickOf(me) + 'へ'; box.querySelector('.from').textContent = nickOf(other) + 'より';
+    var p = box.querySelector('.letter-text'), chars = Array.from(String(theirs.text));
+    if (animate && !reduce) { var step = Math.min(70, 2600 / Math.max(1, chars.length)); chars.forEach(function(ch, i){ var s = document.createElement('span'); s.className = 'ink'; s.textContent = ch; s.style.animationDelay = (700 + i * step) + 'ms'; p.appendChild(s); }); }
+    else p.textContent = theirs.text; }
+  function petals(){ if (reduce) return; var host = $('petals'); host.innerHTML = '';
+    for (var i = 0; i < 16; i++) { var e = document.createElement('i'); e.style.left = (Math.random() * 100) + '%'; e.style.setProperty('--d', (4.5 + Math.random() * 3) + 's'); e.style.setProperty('--w', (Math.random() * 1.6) + 's');
+      e.style.setProperty('--x', (Math.random() * 160 - 80) + 'px'); e.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); var sc = .6 + Math.random() * .7; e.style.width = 14 * sc + 'px'; e.style.height = 12 * sc + 'px'; host.appendChild(e); }
+    setTimeout(function(){ host.innerHTML = ''; }, 9500); }
+
+  // ---- 描く ----
+  function theirId(){ var ids = Object.keys((pair && pair.members) || {}); return ids.filter(function(i){ return i !== me; })[0]; }
+  function nickOf(id){ var m = (pair.members || {})[id]; return m && m.nick ? String(m.nick) : (id === me ? 'あなた' : '相手'); }
+  var theirState = '', typingTimer = null, myStyleKey = '', optsBuilt = false;
+  function render(){ if (!pair || sending) return;
+    var other = theirId(), myNick = nickOf(me), theirNick = other ? nickOf(other) : '相手', t = today();
+    $('pairName').innerHTML = ''; $('pairName').append(myNick); var amp = document.createElement('span'); amp.className = 'amp'; amp.textContent = '&'; $('pairName').append(amp, other ? theirNick : '……');
+    if (demo) { var bdg = document.createElement('span'); bdg.className = 'badge'; bdg.textContent = '体験'; $('pairName').append(bdg); }
+    var base = pair.anniv && pair.anniv <= t ? pair.anniv : pair.startDate, nth = dayNum(t) - dayNum(base) + 1;
+    var dates = {}; entries.forEach(function(e){ (dates[e.date] = dates[e.date] || {})[e.uid] = e; });
+    var bothOf = function(d){ return !!(other && dates[d] && dates[d][me] && dates[d][other]); };
+    var streak = 0; for (var n = 0; n < 800; n++) { var dn = daysAgo(n); if (bothOf(dn)) streak++; else if (n > 0) break; }
+    $('pairSub').innerHTML = ''; $('pairSub').append(pair.anniv && pair.anniv <= t ? '付き合って' : 'ふたりの日記', mk('b', String(nth)), '日目' + (streak > 1 ? '　·　' : ''));
+    if (streak > 1) $('pairSub').append(mk('b', String(streak)), '日つづけて');
+    var left = pair.meet ? dayNum(pair.meet) - dayNum(t) : -1; $('meetChip').hidden = !(left >= 0);
+    if (left > 0) { $('meetChip').querySelector('small').textContent = '会えるまで'; $('meetChipN').innerHTML = left + '<i>日</i>'; } else if (left === 0) { $('meetChip').querySelector('small').textContent = '今日は'; $('meetChipN').innerHTML = '<i style="font:700 15px var(--min);color:var(--rose)">会える日</i>'; }
+
+    // 問い
+    var qi = qInfo(pair, t); $('qDate').textContent = jp(t) + '　' + dow(t) + '曜日'; phrase($('qText'), qi.q);
+    $('qKind').textContent = qi.sp ? qi.kind : (qi.kind || '今日の問い'); $('qKind').className = 'tag' + (qi.custom ? ' cu' : qi.sp ? ' sp' : '');
+    $('qFoot').textContent = qi.custom ? (qi.by === me ? 'あなたが考えた、今日だけの問い' : nickOf(qi.by) + 'が、あなたに届けたかった問い') : qi.sp ? 'この日だけの、特別な問い' : 'ふたりに、同じ問いが届いています';
+
+    // 自分
+    var mine = dates[t] && dates[t][me], theirs = other && dates[t] && dates[t][other];
+    $('myLabel').textContent = myNick + 'から'; $('toLine').textContent = theirNick + 'へ';
+    $('myForm').hidden = !!mine; $('mySent').hidden = !mine;
+    var myst = styleOf(me), thst = styleOf(other), msk = JSON.stringify(myst);
+    if (msk !== myStyleKey) { myStyleKey = msk; $('sentEnv').innerHTML = miniEnv(myst); $('mySheet').className = 'sheet p-' + myst.paper; $('mySentSheet').className = 'sheet p-' + myst.paper; }
+    var gr = $('gotReact'), tr = other && side.reacts[t + '_' + other]; gr.innerHTML = '';
+    if (mine && tr && tr.stamp) { var gd = mk('div', '', 'got'), lab = (STAMPS.filter(function(x){ return x[0] === tr.stamp; })[0] || ['', ''])[1]; gd.innerHTML = sealSvg('g', {wax: thst.wax, glyph: tr.stamp}); var gp = mk('p'); gp.append(theirNick + 'があなたの手紙を読んで、', mk('b', '「' + lab + '」'), 'の封蝋を返してくれました'); gd.appendChild(gp); gr.appendChild(gd); }
+    if (mine) { $('myText').textContent = String(mine.text); $('myState').textContent = ''; $('sentWhen').textContent = (mine.at ? hhmm(mine.at) + 'に' : '') + theirNick + 'へ送りました'; }
+    else $('myState').textContent = '';
+
+    // 相手
+    $('theirLabel').textContent = theirNick + 'から';
+    var s = !other ? 'none' : !theirs ? (mine ? 'waitThem' : 'empty') : !mine ? 'sealed' : lsGet(openedKey(t)) ? 'open' : 'ready';
+    $('theirWhen').textContent = theirs ? (theirs.at ? hhmm(theirs.at) + 'に届きました' : '届いています') : 'まだ届いていません';
+    var ty = !!(other && !theirs && side.typing[other] && Date.now() - side.typing[other].at < 25000);
+    if (ty && !typingTimer) typingTimer = setTimeout(function(){ typingTimer = null; render(); }, 26000);
+    var myr = side.reacts[t + '_' + me];
+    var key = s + ':' + t + ':' + (theirs ? theirs.text : '') + ':' + JSON.stringify(thst) + ':' + ty + ':' + (myr ? myr.stamp : '') + ':' + myst.wax;
+    if (key !== theirState) { var box = $('theirBox'), prev = theirState; theirState = key;
+      if (s === 'open') showOpened(box, theirs, false);
+      else { box.innerHTML = '<div class="envwrap"><div class="envelope">' + envelopeHtml() + '<button type="button" class="seal" aria-label="封を切って読む">' + sealSvg('l', thst) + sealSvg('r', thst) + '</button></div><p class="hint"></p></div>';
+        var env = box.querySelector('.envelope'), hint = box.querySelector('.hint');
+        if (s === 'none') { env.classList.add('empty'); hint.textContent = '相手が参加すると、ここに手紙が届きます。'; }
+        else if (ty) { env.classList.add('empty'); hint.className = 'hint writing-now'; hint.textContent = theirNick + 'が、いま便箋に向かっています'; hint.insertAdjacentHTML('afterend', '<svg class="scrib" viewBox="0 0 160 26" aria-hidden="true"><path d="M4 18c8-14 12 6 20-3s10-9 15 0 9 5 14-4 11-5 16 2 8 4 13-5 12 3 18-1 13-8 18-2 10 5 16-3"/></svg>'); }
+        else if (s === 'empty' || s === 'waitThem') { env.classList.add('empty'); hint.textContent = s === 'empty' ? theirNick + 'の手紙は、まだ書かれていません。' : theirNick + 'が書き終えたら、ここに届きます。'; }
+        else if (s === 'sealed') { box.querySelector('.seal').disabled = true; box.querySelector('.seal').setAttribute('aria-label', '封がされています'); hint.innerHTML = ''; hint.append(theirNick + 'から手紙が届いています。', mk('br'), mk('b', 'あなたが書くと、封を切れます')); }
+        else if (s === 'ready') { env.classList.add('ready'); hint.innerHTML = ''; hint.append(mk('b', '封蝋にそっとふれて'), '、手紙をひらく'); box.querySelector('.seal').addEventListener('click', function(){ openLetter(box, theirs); }); if (prev && !reduce) { env.animate([{transform: 'translateY(-26px) rotate(-3deg)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 900, easing: 'cubic-bezier(.2,.8,.3,1.2)'}); } } } }
+
+    // 一年前の今日
+    var yb = $('yearBox'); yb.innerHTML = '';
+    if (mine) { var found = 0;
+      for (var yk = 1; yk <= 5; yk++) { var yd = lastYear(t, yk); if (!dates[yd]) continue; found++;
+        var yc = mk('section', '', 'card yearago'), pm = mk('div', '', 'postmark'); pm.innerHTML = yd.slice(0, 4) + '<br>' + Number(yd.slice(5, 7)) + '.' + Number(yd.slice(8)); yc.appendChild(pm);
+        var h2 = mk('h2'); h2.appendChild(mk('span', yk === 1 ? '一年前の今日' : yk + '年前の今日')); yc.appendChild(h2);
+        var yeq = mk('p', '', 'eq'); phrase(yeq, qInfo(pair, yd).q); yc.append(mk('p', '同じ日には、同じ問いが届きます。', 'lead'), yeq);
+        var ypa = mk('div', '', 'pairans'); [[me, myNick], [other, theirNick]].forEach(function(wv){ if (!wv[0]) return; var e = dates[yd][wv[0]];
+          if (e && (wv[0] === me || dates[yd][me])) { var sh = mk('div', '', 'sheet p-' + styleOf(wv[0]).paper); sh.append(mk('p', wv[1], 'who'), mk('p', String(e.text), 'letter-text')); ypa.appendChild(sh); } });
+        yc.appendChild(ypa); yb.appendChild(yc); }
+      if (!found) { var tc = mk('section', '', 'card yearago'); var th = mk('h2'); th.appendChild(mk('span', '来年の今日へ')); tc.append(th, mk('p', '来年の今日も、同じ問いが届きます。そのとき、ふたりの今日の答えが、ここにそっと並びます。', 'lead2')); yb.appendChild(tc); } }
+
+    // 週
+    var wk = $('week'); wk.innerHTML = ''; for (var w = 6; w >= 0; w--) { var d = daysAgo(w), a = dates[d] && dates[d][me], b = other && dates[d] && dates[d][other], c = document.createElement('div');
+      c.className = w === 0 ? 'today' : ''; c.innerHTML = (w === 0 ? '今日' : dow(d)) + heart(a && b ? 'both' : a || b ? 'one' : ''); wk.appendChild(c); }
+
+    // 暦
+    var d0 = new Date(), y = d0.getFullYear(), mo = d0.getMonth(), first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate(), cal = $('cal'); cal.innerHTML = '';
+    $('calTitle').innerHTML = '<span>' + (mo + 1) + '</span>月'; var mc = 0;
+    for (var k = 0; k < 7; k++) cal.appendChild(mk('div', DOW[k], 'dow'));
+    for (k = 0; k < first; k++) cal.appendChild(mk('div', '', 'd off'));
+    for (var dd = 1; dd <= days; dd++) { var ds = y + '-' + ('0' + (mo + 1)).slice(-2) + '-' + ('0' + dd).slice(-2), aa = dates[ds] && dates[ds][me], bb = other && dates[ds] && dates[ds][other], kind = aa && bb ? 'both' : aa || bb ? 'one' : '';
+      if (kind === 'both') mc++; var cell = mk('div', '', 'd ' + kind + (ds === t ? ' today' : '') + (ds < pair.startDate || ds > t ? ' off' : '')); if (kind) cell.innerHTML = heart(kind); cell.appendChild(mk('b', String(dd))); if (kind && ds < t) { cell.dataset.go = ds; cell.setAttribute('role', 'link'); cell.tabIndex = 0; cell.setAttribute('aria-label', jp(ds) + 'の手紙へ'); } cal.appendChild(cell); }
+    $('calCount').textContent = 'ふたりで書いた日　' + mc + '日';
+
+    // これまで
+    var list = $('pastList'); list.innerHTML = ''; var lastMonth = '';
+    Object.keys(dates).sort().reverse().forEach(function(dk){ if (dk >= t) return; var ym = dk.slice(0, 7);
+      if (ym !== lastMonth) { lastMonth = ym; list.appendChild(mk('h3', Number(dk.slice(0, 4)) + '年 ' + Number(dk.slice(5, 7)) + '月', 'group')); }
+      var c = mk('article', '', 'card entry'); c.id = 'e-' + dk; var q = qInfo(pair, dk), wh = mk('p', '', 'when'); wh.append(mk('b', String(Number(dk.slice(8)))), dow(dk) + '曜日' + (q.sp ? '　·　' + q.kind : ''));
+      c.append(wh, mk('p', q.q, 'eq')); var pa = mk('div', '', 'pairans');
+      [[me, myNick], [other, theirNick]].forEach(function(wv){ if (!wv[0]) return; var e = dates[dk][wv[0]];
+        if (e && (wv[0] === me || dates[dk][me])) { var sh = mk('div', '', 'sheet p-' + styleOf(wv[0]).paper); sh.append(mk('p', wv[1], 'who'), mk('p', String(e.text), 'letter-text'));
+          var rid = wv[0] === me ? other : me, rr = rid && side.reacts[dk + '_' + rid]; if (rr && rr.stamp) { var ms = mk('div', '', 'mini-stamp'); ms.innerHTML = sealSvg('x', {wax: styleOf(rid).wax, glyph: rr.stamp}); ms.title = nickOf(rid) + 'から「' + ((STAMPS.filter(function(x){ return x[0] === rr.stamp; })[0] || ['', ''])[1]) + '」'; sh.appendChild(ms); }
+          pa.appendChild(sh); }
+        else { var sl = mk('div', '', 'sealed'); if (e) sl.innerHTML = sealSvg('m', styleOf(wv[0])); sl.append(e ? wv[1] + 'の手紙は、封をしたまま眠っています' : wv[1] + 'は、この日はお休み'); pa.appendChild(sl); } });
+      c.appendChild(pa); list.appendChild(c); });
+    if (!list.children.length) list.appendChild(mk('p', 'きのう以前の手紙は、まだありません。ここに少しずつ、ふたりの日々がたまっていきます。', 'note'));
+
+    // ふたり
+    $('codeShow').textContent = pairCode; $('codeShow2').textContent = pairCode; $('waitCard').hidden = !!other || demo;
+    renderCustom(other, theirNick); renderStyle(myst, theirNick);
+    var mb = $('meetBig'); mb.innerHTML = '';
+    if (left > 0) { mb.append(mk('span', String(left), 'n'), mk('span', '日', 'u'), mk('p', jp(pair.meet) + '（' + dow(pair.meet) + '）に会える')); }
+    else if (left === 0) { mb.append(mk('span', '今日', 'u'), mk('p', 'やっと会える日。楽しんで。')); }
+    else mb.append(mk('p', 'まだ決まっていません。決めたら、ふたりの画面にカウントダウンが出ます。'));
+    if (pair.meet && document.activeElement !== $('meet')) $('meet').value = pair.meet;
+    if (pair.anniv && document.activeElement !== $('anniv')) $('anniv').value = pair.anniv;
+    var bds = pair.birthdays || {}; if (bds[me] && document.activeElement !== $('bday') && !$('bday').value) $('bday').value = '2000-' + bds[me];
+    $('theirBdLabel').textContent = theirNick + 'の誕生日'; $('theirBd').textContent = other && bds[other] ? Number(bds[other].slice(0, 2)) + '月' + Number(bds[other].slice(3)) + '日' : (other ? '入れてくれるのを待っています' : '—');
+    var both = Object.keys(dates).filter(bothOf).length, best = 0, run = 0;
+    Object.keys(dates).sort().forEach(function(dk, i, arr){ if (bothOf(dk)) { run = (i && bothOf(arr[i - 1]) && dayNum(dk) - dayNum(arr[i - 1]) === 1) ? run + 1 : 1; best = Math.max(best, run); } else run = 0; });
+    var chars = entries.reduce(function(sum, e){ return sum + Array.from(String(e.text || '')).length; }, 0);
+    var stt = $('stats'); stt.innerHTML = '';
+    [['はじめた日', jp(pair.startDate), ''], ['ふたりで書いた日', both, '日'], ['いちばん長く続いた', best, '日'], ['交わした言葉', chars.toLocaleString(), '字']].forEach(function(r){ var dv = mk('div'); var dd2 = mk('dd', String(r[1])); if (r[2]) dd2.appendChild(mk('small', r[2])); if (r[0] === 'はじめた日') dd2.style.font = '700 17px/1.9 var(--min)'; dv.append(mk('dt', r[0]), dd2); stt.appendChild(dv); });
+  }
+  // ---- ふたりで作る問い ----
+  function monthOf(ts){ var d = new Date(ts); return d.getFullYear() * 12 + d.getMonth(); }
+  function renderCustom(other, theirNick){ var t = today(), cs = Object.keys(side.custom).map(function(k){ return side.custom[k]; }).filter(function(c){ return c.q; });
+    var used = cs.filter(function(c){ return c.by === me && monthOf(c.at) === monthOf(Date.now()); }).length, left = Math.max(0, 1 - used);
+    $('cqLeft').textContent = '今月あと' + left + '通'; $('cqSend').disabled = !left; $('cq').disabled = !left; $('cqDate').disabled = !left;
+    if (!left) $('cq').placeholder = '来月また、届けられます。'; else $('cq').placeholder = '例：はじめて手をつないだ日、本当はどう思ってた？';
+    var tm = new Date(); tm.setDate(tm.getDate() + 1); $('cqDate').min = fmt(tm); if (!$('cqDate').value) $('cqDate').value = fmt(tm);
+    var box = $('cqMine'); box.innerHTML = '';
+    cs.filter(function(c){ return c.by === me && c.date > t; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; }).forEach(function(c){ var r = mk('div', '', 'cqrow'), d = mk('div'); d.append(mk('small', jp(c.date) + '（' + dow(c.date) + '）に届きます'), mk('p', c.q)); var b = mk('button', '取り消す', 'ghost'); b.type = 'button';
+      b.addEventListener('click', function(){ save('custom', {date: c.date, q: '', by: me, at: c.at}).catch(function(){}); }); r.append(d, b); box.appendChild(r); });
+    var waiting = cs.filter(function(c){ return c.by === other && c.date > t; }).length;
+    $('cqTheirs').textContent = other && waiting ? theirNick + 'からの問いが、' + waiting + '通 届くのを待っています。いつ届くかは、その日まで内緒。' : ''; }
+  $('cqSend').addEventListener('click', function(){ var q = $('cq').value.trim(), d = $('cqDate').value, t = today(), stx = $('cqSt');
+    if (!q) { stx.textContent = '問いを書いてください。'; return; } if (!d || d <= t) { stx.textContent = '明日以降の日を選んでください。'; return; }
+    if (side.custom[d] && side.custom[d].q) { stx.textContent = 'その日には、もう別の問いが届く予定です。'; return; }
+    var b = this; b.disabled = true; save('custom', {date: d, q: q, by: me, at: Date.now()}).then(function(){ $('cq').value = ''; stx.textContent = jp(d) + 'に、ふたりへ届きます。'; }, function(){ b.disabled = false; stx.textContent = '届けられませんでした。もう一度どうぞ。'; }); });
+
+  // ---- 便箋と封蝋 ----
+  function setPref(k, v){ var cur = Object.assign({}, side.prefs[me] || {}, {uid: me}); cur[k] = v; save('prefs', cur).catch(function(){}); }
+  function renderStyle(myst, theirNick){
+    if (!optsBuilt) { optsBuilt = true;
+      Object.keys(PAPER).forEach(function(k){ var b = mk('button', '', 'opt'); b.type = 'button'; b.dataset.v = k; b.appendChild(mk('span', '', 'sw p-' + k)); b.appendChild(document.createTextNode(PAPER[k])); b.addEventListener('click', function(){ setPref('paper', k); }); $('optPaper').appendChild(b); });
+      Object.keys(WAX).forEach(function(k){ var b = mk('button', '', 'opt'); b.type = 'button'; b.dataset.v = k; b.appendChild(mk('span', '', 'sv')); b.appendChild(document.createTextNode(WAX[k][0])); b.addEventListener('click', function(){ setPref('wax', k); }); $('optWax').appendChild(b); });
+      Object.keys(CREST).forEach(function(k){ var b = mk('button', '', 'opt'); b.type = 'button'; b.dataset.v = k; b.appendChild(mk('span', '', 'sv')); b.appendChild(document.createTextNode(CREST[k])); b.addEventListener('click', function(){ setPref('crest', k); }); $('optCrest').appendChild(b); }); }
+    [['optPaper', 'paper'], ['optWax', 'wax'], ['optCrest', 'crest']].forEach(function(o){ $(o[0]).querySelectorAll('.opt').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v === myst[o[1]]); }); });
+    $('optWax').querySelectorAll('.opt').forEach(function(b){ var h = sealSvg('o', {wax: b.dataset.v, crest: myst.crest, initial: myst.initial}); if (b.firstChild.dataset.h !== h) { b.firstChild.innerHTML = h; b.firstChild.dataset.h = h; } });
+    $('optCrest').querySelectorAll('.opt').forEach(function(b){ var h = sealSvg('o', {wax: myst.wax, crest: b.dataset.v, initial: myst.initial}); if (b.firstChild.dataset.h !== h) { b.firstChild.innerHTML = h; b.firstChild.dataset.h = h; } });
+    $('pvSheet').className = 'sheet p-' + myst.paper; $('pvTo').textContent = theirNick + 'へ'; $('pvSeal').innerHTML = sealSvg('p', myst); }
+
+  // 文節で折り返す（句読点と助詞のあとにだけ改行の機会を置く）
+  function phrase(el, text){ el.textContent = ''; var parts = String(text).split(/(?<=[、。？！?!）」])|(?<=[ぁ-ん](?:は|が|を|に|で|と|へ|も|の|や|から|まで|より|って))(?=[一-龯々ァ-ヶー「（])/);
+    parts.forEach(function(p, i){ if (i) el.appendChild(document.createElement('wbr')); el.appendChild(document.createTextNode(p)); }); }
+  function mk(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+
+  $('meet').addEventListener('change', async function(){ var v = this.value; if (demo) { pair.meet = v; render(); return; } try { await db.doc('pairs/' + pairCode).update({meet: v}); } catch (e) {} });
+  $('anniv').addEventListener('change', async function(){ var v = this.value; if (demo) { pair.anniv = v; render(); return; } try { await db.doc('pairs/' + pairCode).update({anniv: v}); } catch (e) {} });
+  $('bday').addEventListener('change', async function(){ var v = this.value ? this.value.slice(5) : ''; var b = Object.assign({}, pair.birthdays || {}); if (v) b[me] = v; else delete b[me]; if (demo) { pair.birthdays = b; render(); return; } try { await db.doc('pairs/' + pairCode).update({birthdays: b}); } catch (e) {} });
+  $('copyCode').addEventListener('click', function(){ var tx = 'ふたりの交換日記をはじめました。このページを開いて、合言葉「' + pairCode + '」で参加してね。\n' + location.origin + location.pathname; var b = this;
+    try { navigator.clipboard.writeText(tx).then(function(){ b.textContent = 'コピーしました'; }, function(){ b.textContent = '合言葉：' + pairCode; }); } catch (e) { b.textContent = '合言葉：' + pairCode; } });
+
+  function goDay(el){ var x = el && el.closest('[data-go]'); if (!x) return; var a = $('e-' + x.dataset.go); if (a) { a.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'}); a.animate([{boxShadow: '0 0 0 2px var(--rose)'}, {boxShadow: '0 0 0 0 transparent'}], {duration: 1600}); } }
+  $('cal').addEventListener('click', function(e){ goDay(e.target); });
+  $('cal').addEventListener('keydown', function(e){ if (e.key === 'Enter') goDay(e.target); });
+  function selectTab(v){ document.querySelectorAll('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.v === v); }); ['tToday', 'tPast', 'tUs'].forEach(function(id){ $(id).hidden = id !== v; }); scrollTo(0, 0); }
+  document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ selectTab(b.dataset.v); }); });
+  setInterval(function(){ if (pair) render(); }, 60000);
+  window.__diary = {startDemo: startDemo, render: render, setPair: function(p){ Object.assign(pair, p); render(); }};
+  show('start'); initDb();
+})();
+</script>
+
+</body></html>
